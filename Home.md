@@ -1,17 +1,13 @@
-SoftEther VPN - An Open-Source Cross-platform Multi-protocol VPN Program
-
+`SoftEther VPN - An Open-Source Cross-platform Multi-protocol VPN Program
 http://www.softether.org/
 
 We use GitHub as the primary official SoftEther VPN repository:
-
 https://github.com/SoftEtherVPN/SoftEtherVPN/
 
 Source code packages (.zip and .tar.gz) and binary files are also available:
-
 http://www.softether-download.com/
 
 We accept your patches by the acceptance policy:
-
 http://www.softether.org/5-download/src/9.patch
 
 Copyright (c) 2012-2014 SoftEther Project at University of Tsukuba, Japan.
@@ -206,3 +202,4 @@ SoftEther VPN is developed by SoftEther VPN Project at University of Tsukuba.
 Department of Computer Science has dozens of overly-enthusiastic geeks.
 Join us: http://www.tsukuba.ac.jp/english/admission/
 
+`
