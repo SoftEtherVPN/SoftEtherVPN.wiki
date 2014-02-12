@@ -25,6 +25,12 @@ $ yum -y groupinstall "Development Tools"
 $ yum -y install readline-devel ncurses-devel openssl-devel
 ~~~~
 
+For a Debian based Linux:
+~~~~
+$ apt-get install build-essential checkinstall
+$ apt-get install libreadline-dev libssl-dev libncurses5-dev
+~~~~
+
 How to Build
 ------------
 
