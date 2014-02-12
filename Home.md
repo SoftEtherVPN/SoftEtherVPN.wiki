@@ -102,8 +102,7 @@ $ cd SoftEtherVPN
 $ make
 $ make install
 
-Note: To compile, Debian users will likely need to:
-$ apt-get install libreadline-dev libssl-dev 
+Please refer to the included BUILD_UNIX.TXT or BUILD_WINDOWS.TXT for detailed instructions.
 
 TO CIRCUMVENT YOUR GOVERNMENT'S FIREWALL RESTRICTION
 ----------------------------------------------------
