@@ -1,1 +1,21 @@
-hello
+Welcome to the SoftEtherVPN wiki, An Open-Source Free ​Cross-platform Multi-protocol VPN Program.
+
+
+Table of Contents
+=================
+
++ [SoftEther VPN Manual](#softether-vpn-manual)
++ [Tutorials](#tutorials)
++ [Troubleshooting](#troubleshooting)
+
+## SoftEther VPN Manual
+
+  - [SoftEther VPN Manual](https://www.softether.org/4-docs/1-manual) describes most part of all functions of SoftEther VPN. You should read [Why SoftEther VPN?](https://www.softether.org/1-features) before reading this manual.
+
+## Tutorials
+
+  - [Tutorials](https://www.softether.org/4-docs/2-howto) describes how to build some typical examples of VPN networks.
+
+## Troubleshooting
+
+  - [Troubleshooting](https://www.softether.org/4-docs/1-manual/B._Troubleshooting_and_Supplemental/11.1_Troubleshooting) describe common problems encountered when using SoftEther VPN and how to solve them. 
