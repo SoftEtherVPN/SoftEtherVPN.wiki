@@ -26,7 +26,7 @@ Any new codes are subject to the following guideline.
 
 * MUST NOT add any memory leaks / resource leaks. Developers must validate if there are no memory leaks / resource leaks using valgrind or other tools.
 
-* MUST NOT add any crush bugs / variabilities.
+* MUST NOT add any crash bug / vulnerability.
 
 * MUST NOT have any copyright-infringed contents.
 
