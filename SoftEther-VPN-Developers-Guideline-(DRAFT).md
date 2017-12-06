@@ -28,6 +28,8 @@ Any new codes are subject to the following guideline.
 
 * MUST support both IPv4 and IPv6 on new features.
 
+* MUST NOT remove IPv6 support from the current code.
+
 * MUST NOT add any crash bug / vulnerability.
 
 * MUST NOT have any copyright-infringed / patented contents.
