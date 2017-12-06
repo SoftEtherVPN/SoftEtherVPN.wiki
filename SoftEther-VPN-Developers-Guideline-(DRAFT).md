@@ -1,4 +1,4 @@
-SoftEther VPN Developers Guideline (DRAFT)
+SoftEther VPN Developers Guideline (DRAFT, under discussion, written by Daiyuu Nobori 2017/12/06)
 
 Any new codes are subject to the following guideline.
 
