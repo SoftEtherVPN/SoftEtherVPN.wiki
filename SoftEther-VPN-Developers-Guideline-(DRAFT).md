@@ -28,7 +28,7 @@ Any new codes are subject to the following guideline.
 
 * MUST NOT add any crash bug / vulnerability.
 
-* MUST NOT have any copyright-infringed / parented contents.
+* MUST NOT have any copyright-infringed / patented contents.
 
 
 
