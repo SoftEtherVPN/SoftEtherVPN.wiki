@@ -1,5 +1,5 @@
 ### The Guide
-The guide is created to help people like me who is first time using this software and spent a lot of time search a working configuration.
+The guide is created to help people like me who is first time using this software and spent a lot of time search a working configuration. ( The Linux Documentation is not great!!!)
 
 - Download the code and make/install to `/usr/local/vpnserver`
 - Enable it using systemd unit by creating `/lib/systemd/system/vpnserver.service`
