@@ -25,6 +25,7 @@ The guide is created to help people like me who is first time using this softwar
 
 - run the vpn command `/usr/local/vpnserver/vpnserver`
 - set up the vpn server using follow commands in sequence
+
 ```bash
 1 #select server configuration mode
 ServerPasswordSet
@@ -39,4 +40,5 @@ ServerCertGet ~/cert.cer
 SstpEnable yes
 OpenVpnEnable yes /PORTS:1194
 ```
+
 - test the functionality in client like iOS/Andriod 
