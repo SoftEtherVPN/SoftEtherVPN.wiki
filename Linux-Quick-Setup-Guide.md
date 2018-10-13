@@ -3,8 +3,9 @@ The guide is created to help people like me who is first time using this softwar
 
 - Download the code and make/install to `/usr/local/vpnserver`
 - Enable it using systemd unit by creating `/lib/systemd/system/vpnserver.service`
-  ```bash
-[Unit]
+  
+```bash
+ [Unit]
  Description=SoftEther VPN Server
  After=network.target
 
@@ -16,6 +17,7 @@ The guide is created to help people like me who is first time using this softwar
  [Install]
  WantedBy=multi-user.target
   ```
+
 - ```bash
    systemctl enable vpnserver
    systemctl start vpnserver
