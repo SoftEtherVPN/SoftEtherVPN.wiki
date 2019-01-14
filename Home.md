@@ -19,3 +19,7 @@ Table of Contents
 ## Troubleshooting
 
   - [Troubleshooting](https://www.softether.org/4-docs/1-manual/B._Troubleshooting_and_Supplemental/11.1_Troubleshooting) describe common problems encountered when using SoftEther VPN and how to solve them. 
+
+## SoftEther VPN Developers Guideline
+
+  - [SoftEther VPN Developers Guideline](SoftEther-VPN-Developers-Guideline): Any new codes are subject to the following guideline.
