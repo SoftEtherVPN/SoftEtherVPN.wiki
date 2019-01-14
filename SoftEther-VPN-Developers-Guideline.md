@@ -35,7 +35,7 @@ New contributions are subject to the following guidelines:
 
 * MUST NOT add any copyright-infringed / patented contents.
 
-* MUST perform defensive programming as much as possible. For example, use `FreeSafe()`, which sets the passed pointer's value to `NULL`, instead of `Free()`.
+* MUST perform defensive programming as much as possible.
 
 * MUST NOT change the existing working code unnecessarily. Keeping the code in a working state is the most important thing. If you want to add new features, adding small amounts of code to call new functions is OK. If you want to fix any existing problems, modifying the smallest amount of code is OK. In other cases you must keep the existing working code, in order to avoid breakages as much as possible.
 
