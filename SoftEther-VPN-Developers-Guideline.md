@@ -1,5 +1,5 @@
 SoftEther VPN Developers Guideline
-Version 2019/01/04
+Version 2019/01/14
 
 New contributions are subject to the following guidelines:
 
