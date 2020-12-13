@@ -54,7 +54,7 @@ That is all you need to do. Now run `cd build` and then `./vpnserver start` to s
 
 Currently if you want Wireguard support you will need to compile a fork of SoftEther from the developer Davide who is currently working on implementing WireGuard into SoftEther. Since it has not been approved to be merged into the offical source code yet you will need to follow these instructions to compile it. I will refer to this version as ***proto-wireguard*** throughout this section.
 
-####Dependancy Installation
+#### Dependancy Installation
 SoftetherVPN requires the following dependencies in order to compile the proto-wireguard branch as of 12/2020
  
   * cmake
@@ -83,7 +83,7 @@ CentOS/RHEL:
 
 .
 
-####Pull and compile the code
+#### Pull and compile the code
 `git clone https://github.com/SoftEtherVPN/SoftEtherVPN.git`
 
 `cd SoftEtherVPN`
@@ -91,7 +91,7 @@ CentOS/RHEL:
 `git submodule init && git submodule update`
 
 
-##Microsoft Windows
+## Microsoft Windows
 
 ### Compile the Master Branch
 
