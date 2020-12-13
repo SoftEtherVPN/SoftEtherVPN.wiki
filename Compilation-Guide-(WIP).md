@@ -1,6 +1,6 @@
 If you want the latest features of SoftEtherVPN then this is the way to go. The Master branch contains many of the new features and bug fixes yet at the same time can be more buggy and/or different than previous versions of the VPN server/client. As these changes are new and not in an offical release it may not be well-documented or well supported in the greater SoftEther community. ***THIS IS NOT FOR PRODUCTION USE! DO NOT USE THIS IN A PRODUCTION OR MISSION CRITICAL ENVIRONMENT!***
 
-##GNU/Linux
+## GNU/Linux
 
 ### Compile the Master Branch
 
@@ -102,6 +102,6 @@ CentOS/RHEL:
 
 ## MacOS
 
-##BSD
+## BSD
 
-##Other UNIX
+## Other UNIX
