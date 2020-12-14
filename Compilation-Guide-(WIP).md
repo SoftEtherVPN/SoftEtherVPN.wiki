@@ -71,7 +71,7 @@ SoftetherVPN requires the following dependencies in order to compile the proto-w
 
 Debain/Ubuntu: 
 
-`sudo apt -y install cmake gcc g++ libncurses5-dev libreadline-dev libssl-dev make zlib1g-dev ninja-build libsodium-dev`
+`sudo apt -y install cmake gcc g++ libncurses5-dev libreadline-dev libssl-dev make zlib1g-dev ninja-build libsodium-dev pkg-config`
 
 
 
@@ -84,11 +84,19 @@ CentOS/RHEL:
 .
 
 #### Pull and compile the code
-`git clone https://github.com/SoftEtherVPN/SoftEtherVPN.git`
+`git clone https://github.com/davidebeatrici/SoftEtherVPN.git`
 
 `cd SoftEtherVPN`
 
+`git checkout proto-wireguard`
+
 `git submodule init && git submodule update`
+
+`mkdir build && cd build`
+
+`cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DISA_EXTENSION=SSE2 ..`
+
+`ninja`
 
 
 ## Microsoft Windows
@@ -102,6 +110,12 @@ CentOS/RHEL:
 
 ## MacOS
 
+Need someone else to do this one
+
 ## BSD
 
+//TO DO
+
 ## Other UNIX
+
+Solaris, etc... Can't do this one myself.
