@@ -47,7 +47,8 @@ CentOS/RHEL:
 From here SoftEtherVPN Server, Client, Bridge, and Vpncmd are installed in the *build* Directory as well as the debug and developer tools. You can run SoftEtherVPN Server after compilation by running `./vpnserver start` inside the build directory. If you'd like to install this version of SoftEther run `make install` to install it on your system.
 
 
-That is all you need to do. Now run `cd build` and then `./vpnserver start` to start the VPN server or `./vpntest -s` to run the VPN server in debug mode. The same goes for the bridge and client.
+That is all you need to do. Now run `cd build` and then `./vpnserver start` to start the VPN server or `./vpntest s` to run the VPN server in debug mode. The same goes for the bridge and client.
+
 ######.
 
 ### Compile The Wireguard Branch
@@ -98,6 +99,10 @@ CentOS/RHEL:
 
 `ninja`
 
+
+That is all you need to do. Now run `cd build` if you are not already there and then `./vpnserver start` to start the VPN server or `./vpntest s` to run the VPN server in debug mode. The same goes for the bridge and client. 
+
+##### .
 
 ## Microsoft Windows
 
