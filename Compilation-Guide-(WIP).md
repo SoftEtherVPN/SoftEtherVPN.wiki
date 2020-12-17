@@ -33,7 +33,7 @@ CentOS/RHEL:
 
 .
 
-####Pull and compile the code
+#### Pull and compile the code
 `git clone https://github.com/SoftEtherVPN/SoftEtherVPN.git`
 
 `cd SoftEtherVPN`
@@ -49,7 +49,7 @@ From here SoftEtherVPN Server, Client, Bridge, and Vpncmd are installed in the *
 
 That is all you need to do. Now run `cd build` and then `./vpnserver start` to start the VPN server or `./vpntest s` to run the VPN server in debug mode. The same goes for the bridge and client.
 
-######.
+###### .
 
 ### Compile The Wireguard Branch
 
