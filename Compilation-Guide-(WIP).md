@@ -31,6 +31,10 @@ CentOS/RHEL:
 
 `sudo yum -y install cmake ncurses-devel openssl-devel readline-devel zlib-devel`
 
+
+openSUSE
+`sudo zypper refresh && zypper --non-interactive install libopenssl-devel cmake gcc gcc-c++ tar gzip git ncurses-devel zlib-devel readline-devel`
+
 .
 
 #### Pull and compile the code
