@@ -33,6 +33,7 @@ CentOS/RHEL:
 
 
 openSUSE
+
 `sudo zypper refresh && zypper --non-interactive install libopenssl-devel cmake gcc gcc-c++ tar gzip git ncurses-devel zlib-devel readline-devel`
 
 .
