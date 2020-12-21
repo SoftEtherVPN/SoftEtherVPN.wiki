@@ -2,12 +2,67 @@ Let's Encrypt is a free SSL certificate provider. Let's Encrypt certificates are
 
 ## Let's Encrypt installation, Configuration, and Certificate Generation.
 
+### Installation
+- We are assuming you are running the Apache Web Server. If not, please install the Certbot package for your Webserver
+
+
+### Ubuntu 
+
+`sudo apt-get install software-properties-common`
+
+`sudo add-apt-repository universe`
+
+`sudo apt-get update`
+
+`sudo apt-get install apache2 certbot python3-certbot-apache`
+
+### CentOS
+
+`yum install epel-release`
+
+`yum install httpd certbot python2-certbot-apache`
+
+
+### openSUSE
+
+For OpenSUSE 42.2 and earlier packages are not shipped in official repos. You need to add devel:languages:python repo.
+
+`sudo zypper addrepo http://download.opensuse.org/repositories/devel:languages:python/openSUSE_13.2/devel:languages:python.repo`
+
+For Leap 42.2 choose this: 
+
+`sudo zypper addrepo http://download.opensuse.org/repositories/devel:/languages:/python/openSUSE_Leap_42.2/devel:languages:python.repo`
+
+After the repo is added, run these commands. 
+
+`sudo zypper install certbot python-certbot python-certbot-apache`
+
+`sudo zypper install python-cryptography-1.8.1`
+
+### Configuration
+
+### Apache
+`sudo nano /etc/apache2/sites-available/vpn.conf`
+
+```
+Hello
+World
+```
+
+### Generation
+
 
 
 ## VPN Server Configuration
 
+`vpncmd`
+Log in as usual 
 
-## Renewing Your Certifcate
+Enter this command. Be sure to replace **yourdomain.tld** with your domain.
+`ServerCertSet /LOADCERT:/etc/letsencrypt/live/vpn.yourdomain.tld/fullchain.pem /LOADKEY:/etc/letsencrypt/live/vpn.yourdomain.tld/privkey.pem`
+
+
+## Renewing Your Certificate
 
 
 ## Third Party Client Configuration
@@ -18,4 +73,4 @@ No additional settings need to be configured
 
 ### GNU/Linux
 
-    
+On most Linux distributions while using SSTP you may need to specify the certificate directory. Since Let's Encrypt uses the DST Root you need to specify the location of the root certificate which is usually located at `/etc/ssl/certs/DST_Root_CA_X3.pem` (Ubuntu)   
