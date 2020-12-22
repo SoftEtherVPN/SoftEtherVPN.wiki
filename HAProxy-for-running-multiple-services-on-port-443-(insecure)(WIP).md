@@ -8,6 +8,8 @@ You will need to edit your Apache ports configuration `/etc/apache2/ports.conf` 
 
 `sudo nano /etc/haproxy/haproxy.cfg`
 
+## Configuration
+
 ```
 global
         log /dev/log    local0
