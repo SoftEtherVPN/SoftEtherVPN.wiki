@@ -6,9 +6,11 @@ HAProxy is a Free and Open Source reverse proxy program that is used to run mult
 
 You will need to edit your Apache ports configuration `/etc/apache2/ports.conf` and change the http port and the ssl port(s). You will also need to update your virtual host files (located in `/etc/apache2/sites-available` to reflect that.
 
-`sudo nano /etc/haproxy/haproxy.cfg`
+
 
 ## Configuration
+
+`sudo nano /etc/haproxy/haproxy.cfg`
 
 ```
 global
