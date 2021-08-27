@@ -26,8 +26,8 @@ global
         daemon
 
         # Default SSL material locations
-        #ca-base /etc/letsencrypt/live/wombathaven.club/
-        #crt-base /etc/letsencrypt/live/wombathaven.club/
+        #ca-base /etc/letsencrypt/live/yourdomain.tld/
+        #crt-base /etc/letsencrypt/live/yourdomain.tld/
 
         # See: https://ssl-config.mozilla.org/#server=haproxy&server-version=2.0.3&config=intermediate
        # ssl-default-bind-ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384
