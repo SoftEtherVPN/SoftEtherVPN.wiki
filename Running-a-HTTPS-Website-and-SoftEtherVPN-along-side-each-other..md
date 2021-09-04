@@ -58,5 +58,113 @@ Just run `ListenerDisable 443` in `vpncmd` as the Administrator and you should b
 * Once that is done, you can disable the Apache site using 
 * `sudo a2dissite vpn.conf`
 * `sudo systemctl restart apache2`
-* Run *sudo vpncmd* on the server (be sure to use `vpncmd` as root).
-* `ServerCertSet /LOADCERT:/etc/letsencrypt/live/vpn.yourdomain.tld/fullchain.pem /LOADKEY:/etc/letsencrypt/live/vpn.yourdomain.tld/privkey.pem` Replace `yourdomain.tld` with your domain.  
+
+## Apply the certificate to SoftEtherVPN 
+* Run `sudo vpncmd` on the server (be sure to use `vpncmd` as root).
+* `ServerCertSet /LOADCERT:/etc/letsencrypt/live/vpn.yourdomain.tld/fullchain.pem /LOADKEY:/etc/letsencrypt/live/vpn.yourdomain.tld/privkey.pem` Replace `yourdomain.tld` with your domain.
+
+# SSLH Installation and Configuration.
+* Create a TAP device in SoftEther for any virtual hub that links to your server. It does not matter which one since all this is for is to create a "Loopback" that isn't 127.0.0.1.
+* `git clone https://github.com/yrutschle/sslh.git`
+* `sudo apt install libconfig-dev make gcc libcap-dev pcre2-utils libwrap0-dev libbsd-dev libpcre2-dev libsystemd-dev`
+* `cd sslh`
+* `nano Makefile` Enable UNIX capibilites (seen below)
+
+```
+## Install
+ 
+VERSION=$(shell ./genver.sh -r)
+ENABLE_REGEX=1         # Enable regex probes
+USELIBCONFIG=1         # Use libconfig? (necessary to use configuration files)
+USELIBPCRE=1           # Use libpcre? (needed for regex on musl)
+USELIBWRAP=1           # Use libwrap?
+USELIBCAP=1            # Use libcap?
+USESYSTEMD=1           # Make use of systemd socket activation
+COV_TEST=              # Perform test coverage?
+PREFIX=/usr/local
+BINDIR=$(PREFIX)/sbin
+MANDIR=$(PREFIX)/share/man/man8
+MAN=sslh.8.gz          # man page name
+ 
+# End of configuration -- the rest should take care of
+# itself
+``` 
+* `make install`
+* `mkdir /etc/sslh`
+* `mkdir /var/empty`
+* `useradd sslh`
+* `mkdir /home/sslh && chown sslh:sslh /home/sslh` 
+* `nano /lib/systemd/system/sslh.service`
+```
+[Unit]
+Description=SSL/SSH multiplexer
+After=network.target
+Documentation=man:sslh(8)
+ 
+[Service]
+#EnvironmentFile=/etc/default/sslh
+#ExecStart=/usr/local/sbin/sslh $DAEMON_OPTS
+ExecStart=/usr/local/sbin/sslh -F /etc/sslh/sslh.cfg
+KillMode=process
+ 
+[Install]
+WantedBy=multi-user.target
+```
+## Configure
+* `nano /etc/sslh/sslh.conf`
+```
+#verbose: true;
+foreground: true;
+inetd: false;
+numeric: true;
+transparent: true;
+timeout: 2;
+user: "sslh";
+pidfile: "/var/run/sslh.pid";
+chroot: "/var/empty";
+
+listen:
+(
+# REPLACE 12.34.45.56 WITH YOUR DEVICES IP ADDRESS! (i.e. the one you see in ifconfig for eth0)
+{ host: "12.34.45.56"; port: "443"; }
+);
+ 
+# sslh demultiplexes based on the Protocol and Hostname
+protocols:
+(
+# Apache Website
+{ name: "tls"; sni_hostnames: [ "www.yourdomain.tld" ]; host: "192.168.30.10"; port: "4434"; log_level: 1; },
+# SoftEther
+{ name: "tls"; sni_hostnames: [ "vpn.yourdomain.tld" ]; host: "192.168.30.10"; port: "5555"; log_level: 1; },
+# You can try SSH. I couldn't get it to work but maybe you can.
+{ name: "ssh"; host: "192.168.30.10"; port: "22"; log_level: 1; }
+);
+```
+##Iptables
+* `nano /usr/local/sbin/server_tproxy_add.sh` Add more ports after --sport if needed.
+```
+iptables -t mangle -N SSLH
+iptables -t mangle -A PREROUTING -p tcp -m socket --transparent -j SSLH
+iptables -t mangle -A OUTPUT --protocol tcp --out-interface eth0 -m multiport --sport 4434,5555 --jump SSLH
+iptables -t mangle -A SSLH --jump MARK --set-mark 0x1
+iptables -t mangle -A SSLH --jump ACCEPT
+ip rule add fwmark 0x1 lookup 100
+ip route add local 0.0.0.0/0 dev lo table 100
+```
+
+* `nano /usr/local/sbin/server_tproxy_rm.sh` Add more ports after --sport if needed.
+```
+iptables -t mangle -D PREROUTING -p tcp -m socket --transparent -j SSLH
+iptables -t mangle -D OUTPUT --protocol tcp --out-interface eth0 -m multiport --sport 443,4480 --jump SSLH
+iptables -t mangle -D SSLH --jump MARK --set-mark 0x1
+iptables -t mangle -D SSLH --jump ACCEPT
+iptables -t mangle -X SSLH
+ip rule del fwmark 0x1 lookup 100
+ip route del local 0.0.0.0/0 dev lo table 100
+```
+
+*  `chmod +rx /usr/local/sbin/server_tproxy_add.sh`
+*  `chmod +rx /usr/local/sbin/server_tproxy_rm.sh`
+
+* `systemctl enable sslh.service`
+* `systemctl start sslh.service`
