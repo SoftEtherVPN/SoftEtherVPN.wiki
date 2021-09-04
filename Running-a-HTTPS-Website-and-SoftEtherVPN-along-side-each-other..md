@@ -171,3 +171,11 @@ ip route del local 0.0.0.0/0 dev lo table 100
 * `systemctl enable sslh.service`
 * `systemctl start sslh.service`
 * `sudo /usr/local/sbin/server_tproxy_add.sh`
+
+## Having issues with DNS Resolution?
+* `sudo nano /etc/resolv.conf`
+* Change the nameserver to a real DNS server such as `8.8.8.8`
+* `chattr +i /etc/resolv.conf` to lock the file 
+
+# Notes
+This may still be incomplete! Please leave comments and suggestions.
