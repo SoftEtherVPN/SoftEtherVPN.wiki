@@ -168,3 +168,4 @@ ip route del local 0.0.0.0/0 dev lo table 100
 
 * `systemctl enable sslh.service`
 * `systemctl start sslh.service`
+* `sudo /usr/local/sbin/server_tproxy_add.sh`
