@@ -43,6 +43,8 @@ Once that is complete, we can create the apache file.
 * `sudo cp /etc/apache2/sites-available/www-le-ssl.conf /etc/apache2/sites-available/sitex-le-ssl.conf`
 * `sudo nano /etc/apache2/sites-available/sitex-le-ssl.conf`around line 8. Set `www.yourdomain.tld` to `sitex.yourdomain.tld` (replace yourdomain.tld with your real domain). 
 * At the bottom where you see `/etc/letsencrypt/live/www.yourdomain.tld/X.pem` change the `www` to `sitex` for both the `fullchain.pem` and `privkey.pem` lines. 
+* `sudo a2ensite www-le-ssl.conf`
+* `sudo systemctl restart apache2`
 
 # SoftEther configuration
 ## Disable Port 443
