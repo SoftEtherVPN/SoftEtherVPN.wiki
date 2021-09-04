@@ -89,12 +89,12 @@ MAN=sslh.8.gz          # man page name
 # End of configuration -- the rest should take care of
 # itself
 ``` 
-* `make install`
-* `mkdir /etc/sslh`
-* `mkdir /var/empty`
-* `useradd sslh`
-* `mkdir /home/sslh && chown sslh:sslh /home/sslh` 
-* `nano /lib/systemd/system/sslh.service`
+* `sudo make install`
+* `sudo mkdir /etc/sslh`
+* `sudo mkdir /var/empty`
+* `sudo useradd sslh`
+* `sudo mkdir /home/sslh && sudo chown sslh:sslh /home/sslh` 
+* `sudo nano /lib/systemd/system/sslh.service`
 ```
 [Unit]
 Description=SSL/SSH multiplexer
@@ -111,7 +111,7 @@ KillMode=process
 WantedBy=multi-user.target
 ```
 ## Configure
-* `nano /etc/sslh/sslh.conf`
+* `sudo nano /etc/sslh/sslh.conf`
 ```
 #verbose: true;
 foreground: true;
@@ -141,7 +141,7 @@ protocols:
 );
 ```
 ## Iptables
-* `nano /usr/local/sbin/server_tproxy_add.sh` Add more ports after --sport if needed.
+* `sudo nano /usr/local/sbin/server_tproxy_add.sh` Add more ports after --sport if needed.
 ```
 iptables -t mangle -N SSLH
 iptables -t mangle -A PREROUTING -p tcp -m socket --transparent -j SSLH
@@ -152,7 +152,7 @@ ip rule add fwmark 0x1 lookup 100
 ip route add local 0.0.0.0/0 dev lo table 100
 ```
 
-* `nano /usr/local/sbin/server_tproxy_rm.sh` Add more ports after --sport if needed.
+* `sudo nano /usr/local/sbin/server_tproxy_rm.sh` Add more ports after --sport if needed.
 ```
 iptables -t mangle -D PREROUTING -p tcp -m socket --transparent -j SSLH
 iptables -t mangle -D OUTPUT --protocol tcp --out-interface eth0 -m multiport --sport 443,4480 --jump SSLH
