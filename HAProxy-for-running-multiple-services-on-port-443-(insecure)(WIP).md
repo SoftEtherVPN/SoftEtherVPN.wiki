@@ -1,3 +1,5 @@
+If you are running SoftEther and a Webserver (or other SSL service on port 443) on the same machine, I highly recommend following [This Guide](https://github.com/SoftEtherVPN/SoftEtherVPN/wiki/Running-a-HTTPS-Website-and-SoftEtherVPN-along-side-each-other.) instead. It is easier to use and maintain.   
+
 HAProxy is a Free and Open Source reverse proxy program that is used to run multiple services on a single port. This guide will assume you are running the Apache HTTP server on Debian/Ubuntu. Please refer to your Operating System's and Web Server's documentation for specific guides for installation and configuration.
 
 ## Installation
