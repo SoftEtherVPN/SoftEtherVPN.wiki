@@ -23,3 +23,24 @@ The solution is to create your own VPNAzure + DynamicDNS like service that can b
 **Vclients-** Your VPN Server hosted behind the firewall (such as your home server)
 
 **Client(s)/Device(s)-** Client devices that will connect to the vclient through the server
+
+## Initial Server Setup
+
+The first thing you need to do is buy a VPS from a reliable provider that will give you a dedicated IPv4 address. Some of the best services to choose from being OVHCloud, DigitalOcean, Linode, Contabo, etc. If you can get a routeable /64 IPv6 address that would be a nice to have as well. I would suggest Debian 10 or 11 or Ubuntu 20.04 for the operating system. Feel free to purchase additional IPv4s if you want your vclients to have access to it's own IPv4.
+
+If your VPS does not come with a routeable IPv6 /64 subnet, I would highly suggest creating a Tunnelbroker account with Hurricane Electric and getting a /64 subnet from them. It's Free to sign up and use and will allow your vclients to have their own, globally routable IPv6 address. Also IPv6 is the future so might as well get it set up now! 
+
+Once you logged in as root and got situated (setting up IPv6, etc..) you will need to run updates to ensure your server is running the most recent versions of software available to ensure everything works. On Debian/Ubuntu systems (which is what I will be using throughout this guide), run `sudo apt update && sudo apt upgrade` if on Debian and `sudo` is not installed run `apt install sudo` as root. 
+
+**NOTE:** Parts of the following guide is derived from [This Article](https://whattheserver.com/softether-vpnserver-with-port-forwarding/) If you have any further questions or issues beyond this Wiki guide please refer to it.
+
+## Compiling and Installing the Software
+The software that we will be using is as follows
+
+1. SoftEtherVPN for connecting the vclients to the VPS
+
+2. DNSmasq for managing and distributing IPv4 and IPv6 addresses
+
+3. IPtables (netfilter), and IProute2 for port-forwarding 
+
+4. SSLH for hosting multiple SoftEther/SSTP servers as well as HTTPS websites
