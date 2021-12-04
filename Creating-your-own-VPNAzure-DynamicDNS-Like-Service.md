@@ -44,3 +44,9 @@ The software that we will be using is as follows
 3. IPtables (netfilter), and IProute2 for port-forwarding 
 
 4. SSLH for hosting multiple SoftEther/SSTP servers as well as HTTPS websites
+
+### SoftEtherVPN
+<to be added>
+
+### SSLH
+**STEP 1:** Follow [This Guide](https://github.com/SoftEtherVPN/SoftEtherVPN/wiki/Running-a-HTTPS-Website-and-SoftEtherVPN-along-side-each-other.) from our Wiki to get SSLH installed and configured.
