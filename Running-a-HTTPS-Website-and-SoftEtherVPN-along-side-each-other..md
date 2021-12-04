@@ -152,17 +152,33 @@ iptables -t mangle -A SSLH --jump MARK --set-mark 0x1
 iptables -t mangle -A SSLH --jump ACCEPT
 ip rule add fwmark 0x1 lookup 100
 ip route add local 0.0.0.0/0 dev lo table 100
+
+ip6tables -t mangle -N SSLH6
+ip6tables -t mangle -A PREROUTING -p tcp -m socket --transparent -j SSLH6
+ip6tables -t mangle -A OUTPUT --protocol tcp --out-interface eth0 -m multiport --sport 4434,5555 --jump SSLH6
+ip6tables -t mangle -A SSLH6 --jump MARK --set-mark 0x3
+ip6tables -t mangle -A SSLH6 --jump ACCEPT
+ip -6 rule add fwmark 0x3 lookup 103
+ip -6 route add local ::/0 dev lo table 103
 ```
 
 * `sudo nano /usr/local/sbin/server_tproxy_rm.sh` Add more ports after --sport if needed.
 ```
 iptables -t mangle -D PREROUTING -p tcp -m socket --transparent -j SSLH
-iptables -t mangle -D OUTPUT --protocol tcp --out-interface eth0 -m multiport --sport 443,4480 --jump SSLH
+iptables -t mangle -D OUTPUT --protocol tcp --out-interface eth0 -m multiport --sport 4434,5555 --jump SSLH
 iptables -t mangle -D SSLH --jump MARK --set-mark 0x1
 iptables -t mangle -D SSLH --jump ACCEPT
 iptables -t mangle -X SSLH
 ip rule del fwmark 0x1 lookup 100
 ip route del local 0.0.0.0/0 dev lo table 100
+
+ip6tables -t mangle -D PREROUTING -p tcp -m socket --transparent -j SSLH6
+ip6tables -t mangle -D OUTPUT --protocol tcp --out-interface eth0 -m multiport --sport 4434,5555 --jump SSLH6
+ip6tables -t mangle -D SSLH6 --jump MARK --set-mark 0x1
+ip6tables -t mangle -D SSLH6 --jump ACCEPT
+ip6tables -t mangle -X SSLH6
+ip -6 rule del fwmark 0x1 lookup 103
+ip -6 route del local ::/0 dev lo table 103
 ```
 
 *  `chmod +rx /usr/local/sbin/server_tproxy_add.sh`
