@@ -174,10 +174,10 @@ ip route del local 0.0.0.0/0 dev lo table 100
 
 ip6tables -t mangle -D PREROUTING -p tcp -m socket --transparent -j SSLH6
 ip6tables -t mangle -D OUTPUT --protocol tcp --out-interface eth0 -m multiport --sport 4434,5555 --jump SSLH6
-ip6tables -t mangle -D SSLH6 --jump MARK --set-mark 0x1
+ip6tables -t mangle -D SSLH6 --jump MARK --set-mark 0x3
 ip6tables -t mangle -D SSLH6 --jump ACCEPT
 ip6tables -t mangle -X SSLH6
-ip -6 rule del fwmark 0x1 lookup 103
+ip -6 rule del fwmark 0x3 lookup 103
 ip -6 route del local ::/0 dev lo table 103
 ```
 
