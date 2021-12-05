@@ -46,7 +46,24 @@ The software that we will be using is as follows
 4. SSLH for hosting multiple SoftEther/SSTP servers as well as HTTPS websites
 
 ### SoftEtherVPN
-<to be added>
+
+As root or the user of your choice -
+
+**NOTE:** It is up to you to resolve any missing dependencies if you are using a light or cloud version of Debian/Ubuntu or any other Distro. Please refer to src/BUILD_UNIX.md for more information.  
+
+`sudo apt -y install cmake gcc g++ make libncurses5-dev libssl-dev libsodium-dev libreadline-dev zlib1g-dev git`
+
+```
+git clone https://github.com/SoftEtherVPN/SoftEtherVPN.git
+cd SoftEtherVPN
+git submodule init && git submodule update
+./configure
+make -C build
+```
+I **do not** suggest installing it with `make install` unless you have a reason to.
 
 ### SSLH
-**STEP 1:** Follow [This Guide](https://github.com/SoftEtherVPN/SoftEtherVPN/wiki/Running-a-HTTPS-Website-and-SoftEtherVPN-along-side-each-other.) from our Wiki to get SSLH installed and configured.
+Follow [This Guide](https://github.com/SoftEtherVPN/SoftEtherVPN/wiki/Running-a-HTTPS-Website-and-SoftEtherVPN-along-side-each-other.) from our Wiki to get SSLH installed and configured. If you have any dependency issues you will need to resolve them on your own.
+
+### DNSMasq
+
