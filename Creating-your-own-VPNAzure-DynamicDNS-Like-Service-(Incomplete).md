@@ -1,0 +1,347 @@
+# The Problem
+
+There will be many cases where you cannot (or not want to) port forward your VPN server hosted behind a Firewall/NAT/CGNAT. SoftEtherVPN Project already has a solution for this problem called VPNAzure and DynamicDNS which routes your VPN connections over the internet to the service. The main issues with the current VPNAzure + DynamicDNS services is that 
+
+1.) It's proprietary and cannot be self-hosted, 
+
+2.) It's using the outdated and highly insecure TLS 1.0, 
+
+3.) The speeds are at best around 2-4 Mbps which makes using VPNAzure in a business or multi-user setting difficult/impossible
+
+4.) VPN Azure is located in the University of Tsukuba in the Ibaraki prefecture of Japan meaning for people in Europe/Africa/America will experience very high latency.
+
+5.) VPNAzure servers have been unreliable as of late and are prone to blocking, throttling, hacking, and eventually will be shut down at some point.       
+
+# The Solution
+
+The solution is to create your own VPNAzure + DynamicDNS like service that can be hosted on any VPS service just as long as you have a dedicated IPv4 and a Domain Name. The major downside of doing this is that it's going to cost you money for the hosting, however there are many free trial and low-cost VPS services out there and you may be able to pay less than $5/mo in most cases. The most important part in selecting your VPS is to select a location that is closest to your VPN server.
+
+# The Guide
+## Terminology
+**Server/VPN server-** The "VPNAzure" server you will be hosting.
+
+**Vclients-** Your VPN Server hosted behind the firewall (such as your home server)
+
+**Client(s)/Device(s)-** Client devices that will connect to the vclient through the server
+
+## Initial Server Setup
+
+The first thing you need to do is buy a VPS from a reliable provider that will give you a dedicated IPv4 address. Some of the best services to choose from being OVHCloud, DigitalOcean, Linode, Contabo, etc. If you can get a routeable /64 IPv6 address that would be a nice to have as well. I would suggest Debian 10 or 11 or Ubuntu 20.04 for the operating system. Feel free to purchase additional IPv4s if you want your vclients to have access to it's own IPv4.
+
+If your VPS does not come with a routeable IPv6 /64 subnet, I would highly suggest creating a Tunnelbroker account with Hurricane Electric and getting a /64 subnet from them. It's Free to sign up and use and will allow your vclients to have their own, globally routable IPv6 address. Also IPv6 is the future so might as well get it set up now! 
+
+Once you logged in as root and got situated (setting up IPv6, etc..) you will need to run updates to ensure your server is running the most recent versions of software available to ensure everything works. On Debian/Ubuntu systems (which is what I will be using throughout this guide), run `sudo apt update && sudo apt upgrade` if on Debian and `sudo` is not installed run `apt install sudo` as root. 
+
+**NOTE:** Parts of the following guide is derived from [This Article](https://whattheserver.com/softether-vpnserver-with-port-forwarding/) If you have any further questions or issues beyond this Wiki guide please refer to it.
+
+## Compiling and Installing the Software
+The software that we will be using is as follows
+
+1. SoftEtherVPN for connecting the vclients to the VPS
+
+2. DNSmasq for managing and distributing IPv4 and IPv6 addresses
+
+3. IPtables (netfilter), and IProute2 for port-forwarding 
+
+4. SSLH for hosting multiple SoftEther/SSTP servers as well as HTTPS websites
+
+### SoftEtherVPN
+
+As root or the user of your choice -
+
+**NOTE:** It is up to you to resolve any missing dependencies if you are using a light or cloud version of Debian/Ubuntu or any other Distro. Please refer to src/BUILD_UNIX.md for more information.  
+
+`sudo apt -y install cmake gcc g++ make libncurses5-dev libssl-dev libsodium-dev libreadline-dev zlib1g-dev git`
+
+```
+git clone https://github.com/SoftEtherVPN/SoftEtherVPN.git
+cd SoftEtherVPN
+git submodule init && git submodule update
+./configure
+make -C build
+```
+I **do not** suggest installing it with `make install` unless you have a reason to.
+
+`sudo ./build/vpnserver start`
+
+`sudo ./build/vpnserver vpncmd`
+
+
+In VPNCMD
+`ServerPasswordSet`
+
+`ListnerDisable 443`
+
+`hubcreate myhub`
+
+`BridgeCreate myhub /DEVICE:soft /TAP:yes`
+
+`hub myhub`
+
+`usercreate myuser`
+
+`userpassword myuser`
+
+
+### SSLH
+Follow [This Guide](https://github.com/SoftEtherVPN/SoftEtherVPN/wiki/Running-a-HTTPS-Website-and-SoftEtherVPN-along-side-each-other.) from our Wiki to get SSLH installed and configured. If you have any dependency issues you will need to resolve them on your own.
+
+### DNSMasq
+
+`sudo apt install dnsmasq`
+
+`sudo nano /etc/dnsmasq.conf` Edit the file and make changes if needed. The most important changes you make is the IPv6 range (comment out for no V6) and modify the IPv4 private subnet if required.
+
+```
+################################################################################## Interface Settings
+
+# Listen to interface
+# In this case it is the Softether bridge
+interface=tap_soft
+
+# Don't ever listen to anything on eth0, you wouldn't want that.
+except-interface=eth0
+
+# In case you have bind on your server and doesn't want dnsmasq to use the default dns port #53:
+#port=5353
+
+listen-address=172.18.0.1
+
+bind-interfaces
+################################################################################## Options
+
+# Let's give the connecting clients an internal IP
+dhcp-range=tap_soft,172.18.0.2,172.18.255.255,720h
+# Default route and dns
+#dhcp-option=tap_soft,3,172.18.0.1
+# enable dhcp
+dhcp-authoritative
+
+# enable IPv6 Route Advertisements
+enable-ra
+
+#  have your simple hosts expanded to domain
+expand-hosts
+
+# Let dnsmasq use the dns servers in the order you chose.
+strict-order
+
+# Let's try not giving the same IP to all, right?
+dhcp-no-override
+
+# Let's assign a unique and real IPv6 address to all clients.
+# Here, we are using the IPv6 addresses from the he-ipv6 interface (Hurricane Electric ipv6 tunnel)
+# You should replace it with your own IP range.
+# This way even if you have only 1 shared IPv4
+# All of your clients can have a real and unique IPv6 address.
+# you can try slaac,ra-only | slaac,ra-names | slaac,ra-stateless in case you have trouble connecting
+
+# For tunnelbroker, assign your ROUTABLE ip address to the tunnel interface and addresses in softether and dnsmasq
+dhcp-range=tap_soft,2001:0475:012d:0420:0000:0000:0000:0001,2001:0475:012d:0420:FFFF:FFFF:FFFF:FFFF,slaac,ra-stateless,64,infinite
+quiet-ra
+
+# Let's advertise ourself as a DNSSec server.
+# Since we're running in the VPN network this shouldn't be any problem.
+# Copy the DNSSEC Authenticated Data bit from upstream servers to downstream clients and cache it.
+# This is an alternative to having dnsmasq validate DNSSEC, but it depends on the security of the network
+# between dnsmasq and the upstream servers, and the trustworthiness of the upstream servers.
+#proxy-dnssec
+
+# The following directives prevent dnsmasq from forwarding plain names (without any dots)
+# or addresses in the non-routed address space to the parent nameservers.
+domain-needed
+
+# Never forward addresses in the non-routed address spaces
+#bogus-priv
+
+
+# blocks probe-machines attack
+stop-dns-rebind
+rebind-localhost-ok
+
+# Set the maximum number of concurrent DNS queries. The default value is 150. Adjust to your needs.
+dns-forward-max=300
+
+# stops dnsmasq from getting DNS server addresses from /etc/resolv.conf
+# but from below
+no-resolv
+no-poll
+
+# Prevent Windows 7 DHCPDISCOVER floods
+# http://brielle.sosdg.org/archives/522-Windows-7-flooding-DHCP-server-with-DHCPINFORM-messages.html
+dhcp-option=252,"\n"
+
+################################################################################## External DNS Servers
+# Use this DNS servers for incoming DNS requests
+server=1.1.1.1
+server=1.0.0.1
+
+# Use these IPv6 DNS Servers for lookups/  OpenDNS
+server=2606:4700:4700::64
+server=2606:4700:4700::6400
+#########################################
+
+
+################################################################################## Client DNS Servers
+# Let's send these DNS Servers to clients.
+# The first IP is the IPv4 and IPv6 addresses that are already assigned to the tap_soft
+# So that everything runs through us.
+# This is good for caching and adblocking.
+
+# Set IPv4 DNS server for client machines # option:6
+dhcp-option=option:dns-server,1.1.1.1,1.0.0.1
+
+# Set IPv6 DNS server for clients
+# You can change the first IP with the ipv6 address of your tap_soft if you 
+# want all dns queries to go through your server...
+dhcp-option=option6:dns-server,[2606:4700:4700::64],[2606:4700:4700::6400]
+#########################################
+
+
+
+######################################### TTL & Caching options
+
+# How many DNS queries should we cache? By defaults this is 150
+# Can go up to 10k.
+cache-size=10000
+
+# Negative caching allows dnsmasq to remember 'no such domain' answers from the parent nameservers,
+# so it does not query for the same non-existent hostnames again and again.
+# This is probably useful for spam filters or MTA services.
+#no-negcache
+
+# The neg-ttl directive sets a default TTL value to add to negative replies from the parent nameservers,
+# in case these replies do not contain TTL information.
+# If neg-ttl is not set and a negative reply from a parent DNS server does not contain TTL information,
+# then dnsmasq will not cache the reply.
+neg-ttl=80000
+local-ttl=3600
+
+# TTL
+dhcp-option=23,64
+#########################################
+
+
+################################################################################## MISC
+# Send microsoft-specific option to tell windows to release the DHCP lease
+# when it shuts down. Note the "i" flag, to tell dnsmasq to send the
+# value as a four-byte integer - that's what microsoft wants. See
+dhcp-option=vendor:MSFT,2,1i
+
+#########################################
+## 44-47 NetBIOS
+dhcp-option=44,172.18.0.1 # set netbios-over-TCP/IP nameserver(s) aka WINS server(s)
+dhcp-option=45,172.18.0.1 # netbios datagram distribution server
+dhcp-option=46,8         # netbios node type
+dhcp-option=47
+
+
+# IF you want to give clients the same static internal IP,
+# you should create and use use /etc/ethers for static hosts;
+# same format as --dhcp-host
+# <hwaddr> [<hostname>] <ipaddr>
+read-ethers
+
+
+# Additional hosts, for adblocking.
+# You can create that file yourself or just download and run:
+# https://github.com/nomadturk/vpn-adblock/blob/master/updateHosts.sh
+#addn-hosts=/etc/hosts.supp
+
+log-facility=/var/log/dnsmasq.log
+log-async=5
+
+
+################################################################################## Experimental
+log-dhcp
+quiet-dhcp6
+dhcp-option=option:router,172.18.0.1
+#dhcp-option=option:ntp-server,192.168.30.1
+
+# With settings below, you can ping other clients on your lan.
+#dhcp-option=option:domain-search,lan
+#dhcp-option=option6:domain-search,lan
+#domain=net.wombaths.xyz
+# Gateway
+#dhcp-option=3,172.18.0.1
+```
+
+## iptables config
+`sudo nano ~/softether-iptables.sh`
+
+```
+#!/bin/bash
+##########################################################################################################################################
+### Configuration
+#############################
+
+TAP_ADDR=172.18.0.1                              # Main IP of your TAP interface
+TAP_INTERFACE=tap_soft                     # The name of your TAP interface.
+VPN_SUBNET=172.18.0.0/16                         # Virtual IP subnet you want to use within your VPN
+NET_INTERFACE=eth0                              # Your network adapter that connects you to the world.In OpenVZ this is venet0 for example.
+IPV6_ADDR=2001:0475:012d:0420:0000:0000:0000:0001      # You can also assign this as DNS server in dnsmasq config.
+IPV6_SUBNET=2001:0475:012d:0420::/64               # Used to assign IPv6 to connecting clients. Remember to use the same subnet in dnsmasq.conf
+VPNEXTERNALIP=81.131.125.119                 # Your machines external IPv4 address.
+                                                # Write down you IP or one of the IP adresses if you have more than one.
+                                                # Warning! NAT Machine users, here write the local IP address of your VPS instead of the external IP.
+#############################
+### End of Configuration
+##########################################################################################################################################
+
+#Flush Current rules
+iptables -F && iptables -X
+#######################################################################################
+# Base SoftEther VPN Rules for IPTables. You can remove and use these iptables-persistent if you want
+#######################################################################################
+# Assign $TAP_ADDR to our tap interface
+/sbin/ifconfig $TAP_INTERFACE $TAP_ADDR
+#
+# Forward  VPN traffic that comes from the listed users through $NET_INTERFACE or other interface for outgoing packets. ALL Clients NEED this rule in order to get  internet access
+iptables -t nat -A POSTROUTING -s 172.18.0.57 -j SNAT --to-source 192.91.129.113 # Example if using a secondary IP. 
+iptables -t nat -A POSTROUTING -s 172.18.144.28 -j SNAT --to-source $VPNEXTERNALIP
+iptables -t nat -A POSTROUTING -s 172.18.237.117 -j SNAT --to-source $VPNEXTERNALIP
+iptables -t nat -A POSTROUTING -s 172.18.19.44 -j SNAT --to-source $VPNEXTERNALIP
+iptables -t nat -A POSTROUTING -s 172.18.83.155 -j SNAT --to-source $VPNEXTERNALIP
+
+# Alternate rule if your server has dynamic IP
+#iptables -t nat -A POSTROUTING -s $VPN_SUBNET -o $NET_INTERFACE -j MASQUERADE
+#
+# Allow VPN Interface to access the whole world, back and forth.
+iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+iptables -A OUTPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+iptables -A FORWARD -m state --state ESTABLISHED,RELATED -j ACCEPT
+#
+iptables -A INPUT -s $VPN_SUBNET -m state --state NEW -j ACCEPT
+iptables -A OUTPUT -s $VPN_SUBNET -m state --state NEW -j ACCEPT
+iptables -A FORWARD -s $VPN_SUBNET -m state --state NEW -j ACCEPT
+#
+# IPv6
+# This is the IP we use to reply DNS requests.
+#ifconfig $TAP_INTERFACE inet6 add $IPV6_ADDR
+#
+# Without assigning the whole /64 subnet, Softether doesn't give connecting clients IPv6 addresses.
+ifconfig $TAP_INTERFACE inet6 add $IPV6_SUBNET
+#
+# Let's define forwarding rules for IPv6 as well...
+ip6tables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+ip6tables -A FORWARD -m state --state ESTABLISHED,RELATED -j ACCEPT
+ip6tables -A OUTPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+ip6tables -A FORWARD -j ACCEPT
+ip6tables -A INPUT -j ACCEPT
+ip6tables -A OUTPUT -j ACCEPT
+#ip6tables -A FORWARD -s $IPV6_SUBNET -m state --state NEW -j ACCEPT
+#ip6tables -A INPUT -s $IPV6_SUBNET -m state --state NEW -j ACCEPT
+#ip6tables -A OUTPUT -s $IPV6_SUBNET -m state --state NEW -j ACCEPT
+
+#######################################################################################
+#       End of Base IPTables Rules
+#######################################################################################
+#Port Fowarding Example
+iptables -t nat -A PREROUTING -d $VPNEXTERNALIP -p tcp --dport 5556 -j DNAT --to-dest 172.18.0.57:5556
+iptables -t filter -A INPUT -p tcp -d 172.18.0.57 --dport 5556 -j ACCEPT
+
+# Enable SSLH's rules
+bash /usr/local/sbin/server_tproxy_add.sh
+```
+
+## Systemd Configuration
