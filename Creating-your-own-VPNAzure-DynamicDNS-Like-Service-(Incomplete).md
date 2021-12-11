@@ -344,4 +344,55 @@ iptables -t filter -A INPUT -p tcp -d 172.18.0.57 --dport 5556 -j ACCEPT
 bash /usr/local/sbin/server_tproxy_add.sh
 ```
 
+
+
 ## Systemd Configuration
+
+
+
+# vClient Configuration
+
+## Microsoft Windows
+
+On Windows, Install and configure SoftEtherVPN Server and SoftEtherVPN Client on your machine. For IPv6, Disable temporary IPv6 addresses using the proper command for your operating system. Configure and Connect VPN Client on the vClient to the VPS Server. Configure your firewall if needed and you should be rolling.  
+
+## GNU/Linux
+
+On Linux, If you compiled SoftEtherVPN from source on your vClient already then the latest VPN Client will also be located in the `SoftEtherVPN/build` directory. Run `vpnclient start` and then use `vpncmd` to configure a connection. Name the virtual NIC `vps` or something you will remember. It's important for later.
+
+## IPTables Rules
+
+There are two options, You can either set the VPN as the default gateway, which is easy but not recommended. Or you can use the built in IProute2 and IPTables so you can set up policy based routing meaning only traffic from the VPN gets sent back out the VPN without changing the source address to the VPN's default gateway. This allows for "Transparency" for increased security and more accurate logging. 
+
+```
+#/bin/bash
+
+#Vars
+VPN_DEFAULT_GW=172.18.0.1
+VPN_INTERFACE_IP=172.18.83.155
+VPS_TAP_SOFT_IP6=2001:475:12d:420:5c78:d8ff:fee1:4dd1
+VPN_INTERFACE_IP6=2001:475:12d:420:5ca6:6bff:fe72:9e4e
+VPN_IP6_SUBNET=2001:475:12d:420::/64
+VPN_INTERFACE=vpn_vps
+VPN_TABLE=vpn_table
+#Only set these if you have a public IPv6 from your ISP
+ETH_INTERFACE=enp0s25
+ETH_GATEWAY6=fe80::10:18ff:fe1c:4cd5
+
+#IPv4
+sudo iptables -A PREROUTING -t mangle -i vpn_vps -j MARK --set-mark 4
+sudo iptables -A PREROUTING -t mangle -i vpn_vps -j CONNMARK --save-mark
+sudo iptables -A OUTPUT -t mangle -j CONNMARK --restore-mark
+sudo ip rule add priority 1000 fwmark 0x4 table vpn_table
+sudo ip route add table vpn_table 0.0.0.0/0 via $VPN_DEFAULT_GW dev vpn_vps src $VPN_INTERFACE_IP
+
+#IPv6
+sudo ip6tables -A PREROUTING -t mangle -i vpn_vps -j MARK --set-mark 5
+sudo ip6tables -A PREROUTING -t mangle -i vpn_vps -j CONNMARK --save-mark
+sudo ip6tables -A OUTPUT -t mangle -j CONNMARK --restore-mark
+sudo ip -6 rule add priority 1000 fwmark 0x5 table vpn_table
+sudo ip -6 route add table vpn_table ::/0 via $VPS_TAP_SOFT_IP6 dev vpn_vps src $VPN_INTERFACE_IP6
+# Only Enable these two if you have an IPv6 from your ISP
+sudo ip route add ::/0 via $ETH_GATEWAY6  metric 1023 dev enp0s25
+sudo ip route add $VPN_IP6_SUBNET via $ETH_GATEWAY6 metric 255 dev $ETH_INTERFACE
+```
