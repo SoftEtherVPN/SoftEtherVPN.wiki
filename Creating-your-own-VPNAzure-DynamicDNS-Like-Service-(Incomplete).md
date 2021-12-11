@@ -344,10 +344,69 @@ iptables -t filter -A INPUT -p tcp -d 172.18.0.57 --dport 5556 -j ACCEPT
 bash /usr/local/sbin/server_tproxy_add.sh
 ```
 
+`chmod +x /root/softether-iptables.sh`
 
 
 ## Systemd Configuration
 
+Change the paths to match your server's configuration if needed. 
+
+```
+[Unit]
+Description=SoftEther VPN Server
+After=network.target
+
+[Service]
+Type=forking
+ExecStart=/root/SoftEtherVPN/build/vpnserver start
+ExecStop=/root/SoftEtherVPN/build/vpnserver stop
+ExecStartPost=/bin/sleep 05
+ExecStartPost=/bin/bash /root/softether-iptables.sh
+ExecStartPost=/bin/sleep 03
+ExecStartPost=/bin/systemctl start dnsmasq.service
+ExecReload=/bin/sleep 05
+ExecReload=/bin/bash /root/softether-iptables.sh
+ExecReload=/bin/sleep 03
+ExecReload=/bin/systemctl restart dnsmasq.service
+ExecStopPost=/bin/systemctl stop dnsmasq.service
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+## Sysctl Config
+
+`sudo nano /etc/sysctl.conf` Insert these at the bottom change `tap_soft` if you named your tap interface somthing different.
+
+```
+net.core.somaxconn=4096
+net.ipv4.ip_forward=1
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.all.accept_redirects = 1
+net.ipv4.conf.all.rp_filter = 1
+net.ipv4.conf.default.send_redirects = 1
+net.ipv4.conf.default.proxy_arp = 0
+
+net.ipv6.conf.all.forwarding=1
+net.ipv6.conf.default.forwarding = 1
+net.ipv6.conf.tap_soft.accept_ra=2
+net.ipv6.conf.all.accept_ra = 1
+net.ipv6.conf.all.accept_source_route=1
+net.ipv6.conf.all.accept_redirects = 1
+net.ipv6.conf.all.proxy_ndp = 1
+```
+
+`sysctl -f`
+
+## Final Commands
+
+```
+systemctl enable vpnserver
+systemctl enable dnsmasq
+systemctl start vpnserver
+systemctl status vpnserver
+```
 
 
 # vClient Configuration
@@ -359,6 +418,8 @@ On Windows, Install and configure SoftEtherVPN Server and SoftEtherVPN Client on
 ## GNU/Linux
 
 On Linux, If you compiled SoftEtherVPN from source on your vClient already then the latest VPN Client will also be located in the `SoftEtherVPN/build` directory. Run `vpnclient start` and then use `vpncmd` to configure a connection. Name the virtual NIC `vps` or something you will remember. It's important for later.
+
+Get the MAC address from the `vpn_xxx` interface copy and paste it into `/etc/ethers` on the VPS. This will allow you to always have the same IPv4 address for this client. Meaning when you port foward or use SSLH you only need to set the IP once.  
 
 ### IPTables Rules
 
