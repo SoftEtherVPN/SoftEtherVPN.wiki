@@ -441,18 +441,18 @@ ETH_INTERFACE=enp0s25
 ETH_GATEWAY6=fe80::10:18ff:fe1c:4cd5
 
 #IPv4
-sudo iptables -A PREROUTING -t mangle -i vpn_vps -j MARK --set-mark 4
-sudo iptables -A PREROUTING -t mangle -i vpn_vps -j CONNMARK --save-mark
+sudo iptables -A PREROUTING -t mangle -i $VPN_INTERFACE -j MARK --set-mark 4
+sudo iptables -A PREROUTING -t mangle -i $VPN_INTERFACE -j CONNMARK --save-mark
 sudo iptables -A OUTPUT -t mangle -j CONNMARK --restore-mark
-sudo ip rule add priority 1000 fwmark 0x4 table vpn_table
-sudo ip route add table vpn_table 0.0.0.0/0 via $VPN_DEFAULT_GW dev vpn_vps src $VPN_INTERFACE_IP
+sudo ip rule add priority 1000 fwmark 0x4 table $VPN_TABLE
+sudo ip route add table vpn_table 0.0.0.0/0 via $VPN_DEFAULT_GW dev $VPN_INTERFACE src $VPN_INTERFACE_IP
 
 #IPv6
-sudo ip6tables -A PREROUTING -t mangle -i vpn_vps -j MARK --set-mark 5
-sudo ip6tables -A PREROUTING -t mangle -i vpn_vps -j CONNMARK --save-mark
+sudo ip6tables -A PREROUTING -t mangle -i $VPN_INTERFACE -j MARK --set-mark 5
+sudo ip6tables -A PREROUTING -t mangle -i $VPN_INTERFACE -j CONNMARK --save-mark
 sudo ip6tables -A OUTPUT -t mangle -j CONNMARK --restore-mark
-sudo ip -6 rule add priority 1000 fwmark 0x5 table vpn_table
-sudo ip -6 route add table vpn_table ::/0 via $VPS_TAP_SOFT_IP6 dev vpn_vps src $VPN_INTERFACE_IP6
+sudo ip -6 rule add priority 1000 fwmark 0x5 table $VPN_TABLE
+sudo ip -6 route add table $VPN_TABLE ::/0 via $VPS_TAP_SOFT_IP6 dev $VPN_INTERFACE src $VPN_INTERFACE_IP6
 # Only Enable these two if you have an IPv6 from your ISP
 sudo ip route add ::/0 via $ETH_GATEWAY6  metric 1023 dev enp0s25
 sudo ip route add $VPN_IP6_SUBNET via $ETH_GATEWAY6 metric 255 dev $ETH_INTERFACE
