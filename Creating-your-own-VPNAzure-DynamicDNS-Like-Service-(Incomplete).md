@@ -16,6 +16,8 @@ There will be many cases where you cannot (or not want to) port forward your VPN
 
 The solution is to create your own VPNAzure + DynamicDNS like service that can be hosted on any VPS service just as long as you have a dedicated IPv4 and a Domain Name. The major downside of doing this is that it's going to cost you money for the hosting, however there are many free trial and low-cost VPS services out there and you may be able to pay less than $5/mo in most cases. The most important part in selecting your VPS is to select a location that is closest to your VPN server.
 
+![Proxy](https://user-images.githubusercontent.com/9620913/131081027-10a08f82-685f-49cc-a2db-70674d9bdcb6.png)
+
 # The Guide
 ## Terminology
 **Server/VPN server-** The "VPNAzure" server you will be hosting.
