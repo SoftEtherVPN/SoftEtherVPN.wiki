@@ -520,7 +520,7 @@ The Developers of SoftEtherVPN can help in a major way by implementing the follo
 
 5. (Maybe) build Let's Encrypt into SoftEther for easy cert gen. Or help me find a way for vClients to generate their own certifcates.
 
-6. Help me smooth this out and maybe even implment this as an offical method in the SoftEther Software.
+6. Help me smooth this out by adding more automation and maybe even implment this as an offical method in the SoftEther Software.
 
 ## Final Note
 
