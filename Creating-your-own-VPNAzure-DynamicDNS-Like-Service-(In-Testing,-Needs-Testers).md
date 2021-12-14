@@ -302,8 +302,7 @@ iptables -F && iptables -X
 #
 # Forward  VPN traffic that comes from the listed users through $NET_INTERFACE or other interface for outgoing packets. ALL Clients NEED this rule in order to get  internet access
 iptables -t nat -A POSTROUTING -s 172.18.0.57 -j SNAT --to-source 192.91.129.113 # Example if using a secondary IP. 
-iptables -t nat -A POSTROUTING -s 172.18.144.28 -j SNAT --to-source $VPNEXTERNALIP
-iptables -t nat -A POSTROUTING -s 172.18.83.155 -j SNAT --to-source $VPNEXTERNALIP
+iptables -t nat -A POSTROUTING -s 172.18.83.155 -j SNAT --to-source $VPNEXTERNALIP # General Example
 #For now on, keep adding to this list when you get new clients. Use the template below as a guide.
 #iptables -t nat -A POSTROUTING -s 172.18.XXX.XXX -j SNAT --to-source $VPNEXTERNALIP
 
