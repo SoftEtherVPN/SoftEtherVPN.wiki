@@ -68,7 +68,7 @@ Just run `ListenerDisable 443` in `vpncmd` as the Administrator and you should b
 # SSLH Installation and Configuration.
 * Create a TAP device in SoftEther for any virtual hub that links to your server. It does not matter which one since all this is for is to create a "Loopback" that isn't 127.0.0.1.
 * `git clone https://github.com/yrutschle/sslh.git`
-* `sudo apt install libconfig-dev make gcc libcap-dev pcre2-utils libwrap0-dev libbsd-dev libpcre2-dev libsystemd-dev`
+* `sudo apt install libconfig-dev make gcc libcap-dev pcre2-utils libwrap0-dev libbsd-dev libpcre2-dev libsystemd-dev libev-dev`
 * `cd sslh`
 * `nano Makefile` Enable UNIX capibilites (seen below)
 
@@ -113,7 +113,7 @@ KillMode=process
 WantedBy=multi-user.target
 ```
 ## Configure
-* `sudo nano /etc/sslh/sslh.conf`
+* `sudo nano /etc/sslh/sslh.cfg`
 ```
 #verbose: true;
 foreground: true;
