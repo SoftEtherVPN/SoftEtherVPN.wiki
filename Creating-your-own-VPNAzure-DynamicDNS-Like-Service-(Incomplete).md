@@ -53,7 +53,7 @@ As root or the user of your choice -
 
 **NOTE:** It is up to you to resolve any missing dependencies if you are using a light or cloud version of Debian/Ubuntu or any other Distro. Please refer to src/BUILD_UNIX.md for more information.  
 
-`sudo apt -y install cmake gcc g++ make libncurses5-dev libssl-dev libsodium-dev libreadline-dev zlib1g-dev git`
+`sudo apt -y install cmake gcc g++ make libncurses5-dev libssl-dev libsodium-dev libreadline-dev zlib1g-dev git pkg-config`
 
 ```
 git clone https://github.com/SoftEtherVPN/SoftEtherVPN.git
@@ -66,13 +66,13 @@ I **do not** suggest installing it with `make install` unless you have a reason 
 
 `sudo ./build/vpnserver start`
 
-`sudo ./build/vpnserver vpncmd`
+`sudo ./build/vpncmd`
 
 
 In VPNCMD
 `ServerPasswordSet`
 
-`ListnerDisable 443`
+`ListenerDisable 443`
 
 `hubcreate myhub`
 
@@ -91,6 +91,8 @@ Follow [This Guide](https://github.com/SoftEtherVPN/SoftEtherVPN/wiki/Running-a-
 ### DNSMasq
 
 `sudo apt install dnsmasq`
+
+`sudo mv /etc/dnsmasq.conf /etc/dnsmasq.conf.old`
 
 `sudo nano /etc/dnsmasq.conf` Edit the file and make changes if needed. The most important changes you make is the IPv6 range (comment out for no V6) and modify the IPv4 private subnet if required.
 
@@ -301,9 +303,9 @@ iptables -F && iptables -X
 # Forward  VPN traffic that comes from the listed users through $NET_INTERFACE or other interface for outgoing packets. ALL Clients NEED this rule in order to get  internet access
 iptables -t nat -A POSTROUTING -s 172.18.0.57 -j SNAT --to-source 192.91.129.113 # Example if using a secondary IP. 
 iptables -t nat -A POSTROUTING -s 172.18.144.28 -j SNAT --to-source $VPNEXTERNALIP
-iptables -t nat -A POSTROUTING -s 172.18.237.117 -j SNAT --to-source $VPNEXTERNALIP
-iptables -t nat -A POSTROUTING -s 172.18.19.44 -j SNAT --to-source $VPNEXTERNALIP
 iptables -t nat -A POSTROUTING -s 172.18.83.155 -j SNAT --to-source $VPNEXTERNALIP
+#For now on, keep adding to this list when you get new clients. Use the template below as a guide.
+#iptables -t nat -A POSTROUTING -s 172.18.XXX.XXX -j SNAT --to-source $VPNEXTERNALIP
 
 # Alternate rule if your server has dynamic IP
 #iptables -t nat -A POSTROUTING -s $VPN_SUBNET -o $NET_INTERFACE -j MASQUERADE
@@ -352,6 +354,7 @@ bash /usr/local/sbin/server_tproxy_add.sh
 ## Systemd Configuration
 
 Change the paths to match your server's configuration if needed. 
+`sudo nano /lib/systemd/system/vpnserver.service`
 
 ```
 [Unit]
@@ -406,8 +409,7 @@ net.ipv6.conf.all.proxy_ndp = 1
 ```
 systemctl enable vpnserver
 systemctl enable dnsmasq
-systemctl start vpnserver
-systemctl status vpnserver
+sudo reboot
 ```
 
 
@@ -419,9 +421,39 @@ On Windows, Install and configure SoftEtherVPN Server and SoftEtherVPN Client on
 
 ## GNU/Linux
 
-On Linux, If you compiled SoftEtherVPN from source on your vClient already then the latest VPN Client will also be located in the `SoftEtherVPN/build` directory. Run `vpnclient start` and then use `vpncmd` to configure a connection. Name the virtual NIC `vps` or something you will remember. It's important for later.
+On Linux, If you compiled SoftEtherVPN from source on your vClient already then the latest VPN Client will also be located in the `SoftEtherVPN/build` directory. Run `vpnclient start` and then use `vpncmd` to configure a connection. Name the virtual NIC `vps` or something you will remember. It's important for later. Run 
 
-Get the MAC address from the `vpn_xxx` interface copy and paste it into `/etc/ethers` on the VPS. This will allow you to always have the same IPv4 address for this client. Meaning when you port foward or use SSLH you only need to set the IP once.  
+
+### SoftEther Client Setup
+
+I am going to assume you setup SoftEtherVPN server for the vClient the same way as the VPS (a.k.a compiled to `/home/user/SoftEtherVPN` or `/root/SoftEtherVPN`
+
+When you compiled the SoftEtherVPN Server to run on your vClient, that also compiled the VPN Client as well. Run `./SoftEtherVPN/build/vpnclient start` and then `sudo ./SoftEtherVPN/build/vpncmd` Select `2` this time to configure the client
+
+In the client, run the following
+
+```
+NicCreate vps
+AccountCreate vps
+```
+
+Follow the Promts to connect to your VPS in the cloud. Use the server address, port number, and enter the username you created and to use the Hub `myhub`.
+
+Set the password
+
+`AccountPassword vps`
+
+Connect to the VPS
+`AccountConnect VPS`
+
+
+Get the MAC address from the `vpn_xxx` interface copy and paste it on the VPS into `/etc/ethers` add a space and type the desired IPv4 next to it. Restart dnsmasq if needed. This will allow you to always have the same IPv4 address for this client. Meaning when you port forward or use SSLH you only need to set the IP once.  
+
+
+Once you set a static IP and restarted DNSMasq on the VPS, run this command on the vClient to get the IP.
+`sudo dhclient`
+
+
 
 ### IPTables Rules
 
