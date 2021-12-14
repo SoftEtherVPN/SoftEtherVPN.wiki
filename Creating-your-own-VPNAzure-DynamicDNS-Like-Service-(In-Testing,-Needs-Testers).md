@@ -453,7 +453,9 @@ Get the MAC address from the `vpn_xxx` interface copy and paste it on the VPS in
 Once you set a static IP and restarted DNSMasq on the VPS, run this command on the vClient to get the IP.
 `sudo dhclient`
 
+On the VPS again, run this command. Replace SERVERIP with the IP of your public interface. Copy and paste the command in the `softether-iptables.sh` file we made eariler so it's presistant on reboots.
 
+`iptables -t nat -A POSTROUTING -s 172.18.XXX.XXX -j SNAT --to-source SERVERIP`
 
 ### IPTables Rules
 
@@ -497,3 +499,31 @@ sudo ip route add $VPN_IP6_SUBNET via $ETH_GATEWAY6 metric 255 dev $ETH_INTERFAC
 Honestly the best thing to do as of now, especially if you run the VPS in the cloud, is to generate Let's Encrypt SSL certificates the same way you would for any other virtual host on the VPS. (refer to this [article's section](https://github.com/SoftEtherVPN/SoftEtherVPN/wiki/Running-a-HTTPS-Website-and-SoftEtherVPN-along-side-each-other.#second-and-later-sites)) and then send the public key (fullchain.pem) and private key (privkey.pem) over to the vClient via SCP or SFTP. 
 
 So far this has been one of the biggest challenges/problems with this whole thing. The first problem being **How can the vClient securely generate SSL certificates from Let's Encrypt?** and the second problem being **If the only way is to generate the SSL certificate on the VPS, How do we allow users to securely download their Let's Encrypt Certificate from the VPS in the cloud and how does this VPS keep it private from other users and even the service operator?**  
+
+# Final Notes
+
+## First off,
+
+This guide took a while to write and is very long so it is prone to have error. I have ran through this guide on an OVH VPS running Debian 11 and it seemed to work after making some minor changes. This guide is NOT intended for beginners at the moment. 
+
+## What I need from the developers / Help Wanted
+
+The Developers of SoftEtherVPN can help in a major way by implementing the following features if possible.
+
+1. Allow SoftEtherVPN server to listen on one specfic IPv4 and IPv6. Not either or as it is now.
+
+2. Allow for domain-based certifcates so a user can have multiple subdomains point to one SE server and still have valid SSL through a service like Let's Encrypt. (This may allready be possible through certifcate combining but I never tested.)
+
+3. IPv6 support for OpenVPN and WireGuard can help extend connection options for users. Which would be a nice touch.
+
+4. Advertise this as a way for "Advance" users to host their own VPNAzure-like service 
+
+5. (Maybe) build Let's Encrypt into SoftEther for easy cert gen. Or help me find a way for vClients to generate their own certifcates.
+
+6. Help me smooth this out and maybe even implment this as an offical method in the SoftEther Software.
+
+## Final Note
+
+Thank You. This took a long time and I hope it benifits the community. I will be happy to see users push this to it's limits and share their results and even suggest improvements. We will continute discussion on this in my [post](https://github.com/SoftEtherVPN/SoftEtherVPN/discussions/1473) 
+
+  
