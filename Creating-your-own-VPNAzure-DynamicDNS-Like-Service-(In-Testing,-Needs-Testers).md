@@ -16,6 +16,24 @@ There will be many cases where you cannot (or not want to) port forward your VPN
 
 The solution is to create your own VPNAzure + DynamicDNS like service that can be hosted on any VPS service just as long as you have a dedicated IPv4 and a Domain Name. The major downside of doing this is that it's going to cost you money for the hosting, however there are many free trial and low-cost VPS services out there and you may be able to pay less than $5/mo in most cases. The most important part in selecting your VPS is to select a location that is closest to your VPN server.
 
+### Pros:
+
+* Host on your own server, with your own rules
+* Ability to host in a datacenter close to you
+* Uses Secure, Proven, and active Open Source Software
+* Allows you to port forward meaning it can be used for more than just a "VPNAzure" service. You can even setup 1:1 NAT with failover IPs if you have any. You can use this guide as a framework for setting up a "Cloud Router" device.
+* Uses the latest SSL/TLS technology (TLS 3.0) and supports both Let's Encrypt and Enterprise Issued SSL
+* Unlike VPNAzure, this solution will likely survive for longer and can be extended or modified if newer/better software solutions come out.
+* Higher speeds, lower latency, and less probability of a firewall blocking you.
+* IPv6 Support   
+
+### Cons:
+
+* Can be complex to setup for both the Server Admin and the vClients. Requires intermediate knowledge of computer networking to get working. 
+* Costs Money for a VPS. (However this can be as low as $3/mo with some providers)
+* VPS eats a LOT of bandwidth (expect 2TB+/mo per heavy-use vClient)
+* Guide still may be incomplete, and problems with SoftEtherVPN itself lead to some limitations at the moment. 
+
 ![Proxy](https://user-images.githubusercontent.com/9620913/131081027-10a08f82-685f-49cc-a2db-70674d9bdcb6.png)
 
 # The Guide
@@ -410,6 +428,36 @@ systemctl enable vpnserver
 systemctl enable dnsmasq
 sudo reboot
 ```
+
+## Optional - 1:1 NAT Example
+
+1:1 NAT can be useful if you have a Failover IP. Failover IPs + 1:1 NAT are a cheap and easy way get a "Dedicated IP" on a vClient. If you can set virtual MAC addresses such as on an OVH/SYS Dedicated server. There is a way for you to use the bridge feature in SoftEtherVPN to get public address directly on a vClient. But I won't go into that here (yet).
+
+`sudo nano 1to1NAT-serverA.sh`
+
+```
+INTERNALIP=172.18.0.57   # The vClient's IP
+EXTERNALIP=54.XXX.XXX.XXX  # The Failover/Secondary IP you want to assign to the vClient
+INTERFACE=eth0  # The interface the Failover IP is configured on. (Do NOT include the ID, i.e eth0:0 will still be eth0) 
+
+iptables -t nat -A POSTROUTING -o $INTERFACE -s $INTERNALIP -j SNAT --to-source $EXTERNALIP
+iptables -t nat -A PREROUTING -i $INTERFACE -d $EXTERNALIP -j DNAT --to-destination $INTERNALIP
+iptables -A FORWARD -s $EXTERNALIP -j ACCEPT
+iptables -A FORWARD -d $INTERNALIP -j ACCEPT
+
+#If you haven't already done this in softether-iptables.sh If you done it already with the failover IP then keep the below command commented out.
+#iptables -t nat -A POSTROUTING -s $INTERNALIP -j SNAT --to-source $EXTERNALIP
+```
+
+`sudo chmod +x 1to1NAT-serverA.sh`
+
+`./1to1NAT-serverA.sh`
+
+To get it to auto apply at boot. Drop this command in the bottom of `softether-iptables.sh`
+
+`bash 1to1NAT-serverA.sh`
+
+Now any service you open up on the vClient should be accessible from the external (Failover) IP address. Don't forget to set the VPN as the default gateway or setup rule based routing as described below or you may encounter problems. 
 
 
 # vClient Configuration
