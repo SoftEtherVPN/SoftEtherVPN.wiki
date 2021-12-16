@@ -48,7 +48,9 @@ The solution is to create your own VPNAzure + DynamicDNS like service that can b
 Create A records pointing to your domain for the following hosts via your Domain Name Provider's DNS panel.
 
 `www`.yourdomain.tld:  Subdomain for an apache site (Just in case)
+
 `vpn`.yourdomain.tld:  SoftEther's subdomain
+
 `server2`.yourdomain.tld: Your first vClient's subdomain
 
 Add more subdomains later for future vClients or Services.
@@ -56,8 +58,11 @@ Add more subdomains later for future vClients or Services.
 Create AAAA records pointing to your domain for the following hosts via your Domain Name Provider's DNS panel.
 
 `www`.yourdomain.tld:  Subdomain for an apache site (Just in case). Point this to the Server's IPv6 Address
+
 `vpn6`.yourdomain.tld:  SoftEther's subdomain Point this to the Server's IPv6 Address
+
 `server2`.yourdomain.tld: Your first vClient's subdomain POINT THIS TO THE vClient's IPv6 ADDRESS ONCE IT'S ASSIGNED!
+
 
 Add more subdomains later for future vClients or Services
 
