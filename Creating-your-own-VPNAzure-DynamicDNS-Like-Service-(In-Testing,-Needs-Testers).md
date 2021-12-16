@@ -52,7 +52,7 @@ If your VPS does not come with a routeable IPv6 /64 subnet, I would highly sugge
 
 Once you logged in as root and got situated (setting up IPv6, etc..) you will need to run updates to ensure your server is running the most recent versions of software available to ensure everything works. On Debian/Ubuntu systems (which is what I will be using throughout this guide), run `sudo apt update && sudo apt upgrade` if on Debian and `sudo` is not installed run `apt install sudo` as root. 
 
-**NOTE:** Parts of the following guide is derived from [This Article](https://whattheserver.com/softether-vpnserver-with-port-forwarding/) If you have any further questions or issues beyond this Wiki guide please refer to it.
+**NOTE:** The DNSMasq and softether-iptables.sh IPTables rules are slightly modifed versions from [This Article](https://whattheserver.com/softether-vpnserver-with-port-forwarding/) If you have any problems with my configurations feel free to use the linked articles refrence files.
 
 ## Compiling and Installing the Software
 The software that we will be using is as follows
