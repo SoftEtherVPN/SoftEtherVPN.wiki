@@ -44,6 +44,23 @@ The solution is to create your own VPNAzure + DynamicDNS like service that can b
 
 **Client(s)/Device(s)-** Client devices that will connect to the vclient through the server
 
+## Inital Domain Setup
+Create A records pointing to your domain for the following hosts via your Domain Name Provider's DNS panel.
+
+`www`.yourdomain.tld:  Subdomain for an apache site (Just in case)
+`vpn`.yourdomain.tld:  SoftEther's subdomain
+`server2`.yourdomain.tld: Your first vClient's subdomain
+
+Add more subdomains later for future vClients or Services.
+
+Create AAAA records pointing to your domain for the following hosts via your Domain Name Provider's DNS panel.
+
+`www`.yourdomain.tld:  Subdomain for an apache site (Just in case). Point this to the Server's IPv6 Address
+`vpn6`.yourdomain.tld:  SoftEther's subdomain Point this to the Server's IPv6 Address
+`server2`.yourdomain.tld: Your first vClient's subdomain POINT THIS TO THE vClient's IPv6 ADDRESS ONCE IT'S ASSIGNED!
+
+Add more subdomains later for future vClients or Services
+
 ## Initial Server Setup
 
 The first thing you need to do is buy a VPS from a reliable provider that will give you a dedicated IPv4 address. Some of the best services to choose from being OVHCloud, DigitalOcean, Linode, Contabo, etc. If you can get a routeable /64 IPv6 address that would be a nice to have as well. I would suggest Debian 10 or 11 or Ubuntu 20.04 for the operating system. Feel free to purchase additional IPv4s if you want your vclients to have access to it's own IPv4.
@@ -451,7 +468,7 @@ iptables -A FORWARD -d $INTERNALIP -j ACCEPT
 
 `sudo chmod +x 1to1NAT-serverA.sh`
 
-`./1to1NAT-serverA.sh`
+`sudo ./1to1NAT-serverA.sh`
 
 To get it to auto apply at boot. Drop this command in the bottom of `softether-iptables.sh`
 
