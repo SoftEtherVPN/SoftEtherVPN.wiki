@@ -38,9 +38,9 @@ The solution is to create your own VPNAzure + DynamicDNS like service that can b
 
 # The Guide
 ## Terminology
-**Server/VPN server-** The "VPNAzure" server you will be hosting.
+**Server/VPS-** The "VPNAzure" server you will be hosting.
 
-**Vclients-** Your VPN Server hosted behind the firewall (such as your home server)
+**vClients-** Your VPN Server hosted behind the firewall (such as your home server)
 
 **Client(s)/Device(s)-** Client devices that will connect to the vclient through the server
 
@@ -530,6 +530,13 @@ On the VPS again, run this command. Replace SERVERIP with the IP of your public 
 
 There are two options, You can either set the VPN as the default gateway, which is easy but not recommended. Or you can use the built in IProute2 and IPTables so you can set up policy based routing meaning only traffic from the VPN gets sent back out the VPN without changing the source address to the VPN's default gateway. This allows for "Transparency" for increased security and more accurate logging. 
 
+`nano /etc/iproute2/rt_tables`
+
+Add the following below the other rules. This is presistant and won't get erased between reboots.
+
+```
+100	eth1_table
+```
 ```
 #/bin/bash
 
@@ -567,7 +574,19 @@ sudo ip route add $VPN_IP6_SUBNET via $ETH_GATEWAY6 metric 255 dev $ETH_INTERFAC
 
 Honestly the best thing to do as of now, especially if you run the VPS in the cloud, is to generate Let's Encrypt SSL certificates the same way you would for any other virtual host on the VPS. (refer to this [article's section](https://github.com/SoftEtherVPN/SoftEtherVPN/wiki/Running-a-HTTPS-Website-and-SoftEtherVPN-along-side-each-other.#second-and-later-sites)) and then send the public key (fullchain.pem) and private key (privkey.pem) over to the vClient via SCP or SFTP. 
 
-So far this has been one of the biggest challenges/problems with this whole thing. The first problem being **How can the vClient securely generate SSL certificates from Let's Encrypt?** and the second problem being **If the only way is to generate the SSL certificate on the VPS, How do we allow users to securely download their Let's Encrypt Certificate from the VPS in the cloud and how does this VPS keep it private from other users and even the service operator?**  
+So far this has been one of the biggest hallenges/problems with this whole thing. The first problem being **How can the vClient securely generate SSL certificates from Let's Encrypt?** and the second problem being **If the only way is to generate the SSL certificate on the VPS, How do we allow users to securely download their Let's Encrypt Certificate from the VPS in the cloud and how does this VPS keep it private from other users and even the service operator?**  
+
+### Add the host in SSLH
+
+Insert the following in the `/etc/sslh/sslh.cfg` file on the VPS. Be sure to check your syntax! Use the IP address assocaited with the vClient. 
+
+`,{ name: "tls"; sni_hostnames: [ "server2.mydomain.tld" ]; host: "172.18.XXX.XXX"; port: "5555"; log_level: 1; }`
+
+Exit the file and run
+
+`sudo systemctl restart sslh.service`
+
+You should now be able to connect to your VPN server at home using the public IP of the cloud VPS! Connect to the VPN server on a client device using the `server2.mydomain.tld` hostname that points to the VPS and use the username, password, and hub you configured on your vCleint's VPN server. If you have issues. One of the first things you should try to do is ping the vClient's IP from the VPS to ensure the vClient and VPS can talk to each other.
 
 # Final Notes
 
@@ -581,13 +600,17 @@ The Developers of SoftEtherVPN can help in a major way by implementing the follo
 
 1. Allow SoftEtherVPN server to listen on one specfic IPv4 and IPv6. Not either or as it is now.
 
-2. Allow for domain-based certifcates so a user can have multiple subdomains point to one SE server and still have valid SSL through a service like Let's Encrypt. (This may allready be possible through certifcate combining but I never tested.)
+~~2. Allow for domain-based certifcates so a user can have multiple subdomains point to one SE server and still have valid SSL through a service like Let's Encrypt. (This may allready be possible through certifcate combining but I never tested.)~~
+
+There is a PR in the works that will allow for multi-domain certifcates which will likley solve this problem.
 
 3. IPv6 support for OpenVPN and WireGuard can help extend connection options for users. Which would be a nice touch.
 
 4. Advertise this as a way for "Advance" users to host their own VPNAzure-like service 
 
-5. (Maybe) build Let's Encrypt into SoftEther for easy cert gen. Or help me find a way for vClients to generate their own certifcates.
+~~5. (Maybe) build Let's Encrypt into SoftEther for easy cert gen. Or help me find a way for vClients to generate their own certifcates.~~
+
+This is probobly pointless.
 
 6. Help me smooth this out by adding more automation and maybe even implment this as an offical method in the SoftEther Software.
 
