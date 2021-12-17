@@ -535,8 +535,14 @@ There are two options, You can either set the VPN as the default gateway, which 
 Add the following below the other rules. This is presistant and won't get erased between reboots.
 
 ```
-100	eth1_table
+100	vpn_table
 ```
+
+
+`sudo nano policyrouting.sh`
+
+Insert the following into the file. BE SURE TO CHANGE THE VARIABLES TO FIT YOUR CONFIGURATION THIS IS VERY IMPORTANT! VPS refers to the VPS in the cloud, VPN refers to the local VPN adapter, and the ETH refers to your physical network connection. VPN_TABLE refers to the table we created above.
+
 ```
 #/bin/bash
 
