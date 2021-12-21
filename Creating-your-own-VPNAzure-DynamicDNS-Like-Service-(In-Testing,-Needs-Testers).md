@@ -466,7 +466,7 @@ On Linux, If you compiled SoftEtherVPN from source on your vClient already then 
 
 I am going to assume you setup SoftEtherVPN server for the vClient the same way as the VPS (a.k.a compiled to `/home/user/SoftEtherVPN` or `/root/SoftEtherVPN`
 
-When you compiled the SoftEtherVPN Server to run on your vClient, that also compiled the VPN Client as well. Run `./SoftEtherVPN/build/vpnclient start` and then `sudo ./SoftEtherVPN/build/vpncmd` Select `2` this time to configure the client
+When you compiled the SoftEtherVPN Server to run on your vClient, that also compiled the VPN Client as well. Run `sudo ./SoftEtherVPN/build/vpnclient start` and then `sudo ./SoftEtherVPN/build/vpncmd` Select `2` this time to configure the client
 
 In the client, run the following
 
@@ -485,11 +485,11 @@ Connect to the VPS
 `AccountConnect VPS`
 
 
-Get the MAC address from the `vpn_xxx` interface copy and paste it on the VPS into `/etc/ethers` add a space and type the desired IPv4 next to it. Restart dnsmasq if needed. This will allow you to always have the same IPv4 address for this client. Meaning when you port forward or use SSLH you only need to set the IP once.  
+Get the MAC address from the `vpn_vps` interface copy and paste it on the VPS into `/etc/ethers` add a space and type the desired IPv4 next to it. Restart dnsmasq if needed. This will allow you to always have the same IPv4 address for this client. Meaning when you port forward or use SSLH you only need to set the IP once. For example: `5A:2E:1F:6A:3E:1D 172.18.0.5`
 
 
 Once you set a static IP and restarted DNSMasq on the VPS, run this command on the vClient to get the IP.
-`sudo dhclient`
+`sudo dhclient vpn_vps` 
 
 On the VPS again, run this command. Replace SERVERIP with the IP of your public interface. Copy and paste the command in the `softether-iptables.sh` file we made eariler so it's presistant on reboots.
 
