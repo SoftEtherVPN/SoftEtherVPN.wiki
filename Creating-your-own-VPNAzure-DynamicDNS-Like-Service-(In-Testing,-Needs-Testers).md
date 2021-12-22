@@ -545,6 +545,40 @@ sudo ip route add ::/0 via $ETH_GATEWAY6  metric 1023 dev enp0s25
 sudo ip route add $VPN_IP6_SUBNET via $ETH_GATEWAY6 metric 255 dev $ETH_INTERFACE
 ```
 
+## Creating a Service
+
+This will allow your system to auto-connect to the VPS. Be sure to set the paths to your SoftEther installation. If you do not start your vClients vpn server as a service you could also throw in `ExecStartPost=/home/user/SoftEtherVPN/build/vpnserver start` to start the VPN server after the vClient connected.
+
+`sudo nano /etc/systemd/system/vclientconnect.service`
+
+```
+[Unit]
+Description=Automaticly connects vClient to VPS on boot.
+After=network.target
+
+[Service]
+Type=forking
+ExecStart=/home/user/SoftEtherVPN/build/vpnclient start
+ExecStop=/home/user/SoftEtherVPN/build/vpnclient stop
+ExecStartPost=/bin/sleep 01
+ExecStartPost=/home/user/SoftEtherVPN/build/vpncmd 127.0.0.1 /CLIENT /CMD:AccountConnect vps
+ExecStartPost=/bin/sleep 02
+ExecStartPost=/bin/bash dhclient vpn_vps
+ExecStartPost=/bin/sleep 02
+ExecStartPost=/bin/bash /home/user/policyrouting.sh
+ExecStopPost=/home/user/SoftEtherVPN/build/vpncmd 127.0.0.1 /CLIENT /CMD:AccountDisconnect vps
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+`sudo systemctl enable vclientconnect.service`
+
+Test the service by rebooting.
+
+`reboot`
+
 ### Importing your SSL Certicates
 
 Honestly the best thing to do as of now, especially if you run the VPS in the cloud, is to generate Let's Encrypt SSL certificates the same way you would for any other virtual host on the VPS. (refer to this [article's section](https://github.com/SoftEtherVPN/SoftEtherVPN/wiki/Running-a-HTTPS-Website-and-SoftEtherVPN-along-side-each-other.#second-and-later-sites)) and then send the public key (fullchain.pem) and private key (privkey.pem) over to the vClient via SCP or SFTP. 
