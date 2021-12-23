@@ -547,7 +547,7 @@ sudo ip route add $VPN_IP6_SUBNET via $ETH_GATEWAY6 metric 255 dev $ETH_INTERFAC
 
 ## Creating a Service
 
-This will allow your system to auto-connect to the VPS. Be sure to set the paths to your SoftEther installation. If you do not start your vClients vpn server as a service you could also throw in `ExecStartPost=/home/user/SoftEtherVPN/build/vpnserver start` to start the VPN server after the vClient connected.
+This will allow your system to auto-connect to the VPS. Be sure to set the paths to your SoftEther installation. If you do not start your vClients vpn server as a service you could also throw in `ExecStartPost=/home/user/SoftEtherVPN/build/vpnserver start` to start the VPN server after the vClient connected. **NOTE** you may need to change the `/bin/sleep/02` commands to somthing longer based on your environment. 
 
 `sudo nano /etc/systemd/system/vclientconnect.service`
 
@@ -560,7 +560,7 @@ After=network.target
 Type=forking
 ExecStart=/home/user/SoftEtherVPN/build/vpnclient start
 ExecStop=/home/user/SoftEtherVPN/build/vpnclient stop
-ExecStartPost=/bin/sleep 01
+ExecStartPost=/bin/sleep 02
 ExecStartPost=/home/user/SoftEtherVPN/build/vpncmd 127.0.0.1 /CLIENT /CMD:AccountConnect vps
 ExecStartPost=/bin/sleep 02
 ExecStartPost=/bin/bash dhclient vpn_vps
