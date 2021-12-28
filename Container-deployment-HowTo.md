@@ -1,6 +1,10 @@
 # Why
 As there are different Use-Cases for a VPN Server / Client inside a docker container here is how to do so.
 
+* Multiple instances on the same server running different Versions of SoftEtherVPN to test behaviour
+* Existing container application that needs to run inside a VPN can leverage a "sidecar" VPN Client container
+* Lightweight deployment method (server image only 25MB) and no dependency other than container runtime
+
 ## Server
 With container Networking low-level protocols get a little tricky to handle but L2TP / IPSec, OpenVPN, SSL is seen working
 
