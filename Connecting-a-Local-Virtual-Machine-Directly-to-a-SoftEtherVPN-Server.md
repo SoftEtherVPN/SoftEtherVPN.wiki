@@ -28,5 +28,21 @@ Windows 10 has been tested. Windows Server 2019 and 2022 have been tested. Ubunt
 
 # Windows + VMware Player
 
-Download SoftEtherVPN Client Developer Edition Installer from our [Azure pipelines](https://dev.azure.com/SoftEther-VPN/SoftEther%20VPN/_build?definitionId=6) Click on the latest run, Windows_x64 -> 2 artifacts. Once there go to the installer on the list, click the menu button on the left of the item, click "Download Artifacts" Once downloaded unzip the file and run the Client installer for x64. The installer works the same as the Stable version.   
+Download SoftEtherVPN Client Developer Edition Installer from our [Azure pipelines](https://dev.azure.com/SoftEther-VPN/SoftEther%20VPN/_build?definitionId=6) Click on the latest run, Windows_x64 -> 2 artifacts. Once there go to the installer on the list, click the menu button on the left of the item, click "Download Artifacts" Once downloaded unzip the file and run the Client installer for x64. The installer works the same as the Stable version.
+You need Administrator Access to install and configure the software.
 
+1. Create a NIC in SoftetherVPN
+
+![image](https://user-images.githubusercontent.com/9620913/154114116-561411d2-b6ef-491a-86ac-f57840ea4471.png)
+
+2. Set up an account in SoftEtherVPN and assign the VPN NIC to it
+
+![image](https://user-images.githubusercontent.com/9620913/154114216-1f531eaa-6d03-492a-836c-90370619a95f.png)
+
+3. In network and sharing center, change the Adapter settings and disable everything except for "VMware Bridge Protocol"
+
+![image](https://user-images.githubusercontent.com/9620913/154113958-56399ca4-c9fe-45c5-b117-bfc17cafe3c4.png)
+
+4. Configure your VM's network settings to look like the following.
+
+![image](https://user-images.githubusercontent.com/9620913/154114493-ba7063ff-8c28-444f-b832-2ecd1dbda3e0.png)
