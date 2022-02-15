@@ -46,3 +46,9 @@ You need Administrator Access to install and configure the software.
 4. Configure your VM's network settings to look like the following.
 
 ![image](https://user-images.githubusercontent.com/9620913/154114493-ba7063ff-8c28-444f-b832-2ecd1dbda3e0.png)
+
+5. Match the MAC address from the VPN adapter on the host to the VM's bridged NIC to create a network passthrough
+
+![image](https://user-images.githubusercontent.com/9620913/154115550-f753370d-105d-49af-9639-ff0d9fa8da54.png)
+
+6. Boot the VM and test as needed.
