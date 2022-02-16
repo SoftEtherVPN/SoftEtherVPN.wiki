@@ -180,8 +180,8 @@ dhcp-no-override
 # All of your clients can have a real and unique IPv6 address.
 # you can try slaac,ra-only | slaac,ra-names | slaac,ra-stateless in case you have trouble connecting
 
-# For tunnelbroker, assign your ROUTABLE ip address to the tunnel interface and addresses in softether and dnsmasq
-dhcp-range=tap_soft,2001:0475:012d:0420:0000:0000:0000:0001,2001:0475:012d:0420:FFFF:FFFF:FFFF:FFFF,slaac,ra-stateless,64,infinite
+# For tunnelbroker, assign your ROUTABLE ip address to the tunnel interface and addresses in softether and dnsmasq If you have problems you can swith out ra-names with ra-stateless and see if that helps.
+dhcp-range=tap_soft,2001:0475:012d:0420:0000:0000:0000:0001,2001:0475:012d:0420:FFFF:FFFF:FFFF:FFFF,slaac,ra-names,64,infinite
 quiet-ra
 
 # Let's advertise ourself as a DNSSec server.
