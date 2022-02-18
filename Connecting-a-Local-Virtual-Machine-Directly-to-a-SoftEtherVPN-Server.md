@@ -16,15 +16,33 @@ Please refer to the VPN Server setup [here](https://github.com/SoftEtherVPN/Soft
 You will need sudo or root access
 Compile SoftEtherVPN on your host. Start the VPN server and configure a client with a virtual NIC _(I call it `vps` for this article)_ and Account for the VPN server. Once the client is connected DO NOT obtain an IP Address for the NIC. Run `ip a` and copy the MAC address for the Virtual Adapter. Open up Virt-Manager and delete your current NAT network adapter. Add a new NIC and set the following settings
 
-1. Set the adapter to Bridged Mode
-2. Set the bridge adapter to `vpn_vps` or whatever it is called
-3. Change the mode to passthrough
-4. Set the MAC address to match the one you got from `ip a`
-5. Set the type to `VirtIO` (needed for IPv6)
-6. Boot the machine and test for network connection. Install VirtIO drivers if needed on Windows
-6a. Disable Temporary IPv6 address on Windows Guests via command prompt. Some Linux Guests will require DCHPv6 to be disabled (such as Ubuntu) or IPv6 autoconfiguration to be disabled such as in CentOS/RHEL/Rocky/openSUSE
+0. In `/etc/sysctl.conf` insert `net.ipv6.conf.vpn_vps.disable_ipv6=1` and reboot. This disables the pass-through adapter's ability to obtain an un-needed IPv6 address that would just cause issues on your host. If you have IPv4 issues, try throwing in `net.ipv4.conf.vpn_vps.disable_ipv4=1` too and reboot. Change `vpn_vps` to what you called your Virtual NIC.  
 
-Windows 10 has been tested. Windows Server 2019 and 2022 have been tested. Ubuntu, Rocky, Debian, and openSUSE have been tested. Fedora has IPv6 issues.
+1. Set the bridge adapter to `vpn_vps` or whatever it is called
+
+![image](https://user-images.githubusercontent.com/9620913/154624229-9f314092-3c68-4fed-a517-dd2a1599d871.png)
+
+2. Change the mode to passthrough
+
+![image](https://user-images.githubusercontent.com/9620913/154624391-577fd7f8-d21a-4a93-9b1f-6169dcab8839.png)
+
+3. Set the MAC address to match the one you got from `ip a`
+
+![image](https://user-images.githubusercontent.com/9620913/154624626-fc9dc6e8-a2e9-462c-8144-268503a50f08.png)
+
+4. Set the type to `VirtIO` (needed for IPv6)
+
+![image](https://user-images.githubusercontent.com/9620913/154624704-1a931469-ba09-48ff-a7f6-9033e3eeb1e9.png)
+
+5. Boot the machine and test for network connection. Install VirtIO drivers if needed on Windows.
+
+6. Disable Temporary IPv6 address on Windows Guests via command prompt. Some Linux Guests will require DCHPv6 to be disabled (such as Ubuntu) or IPv6 autoconfiguration to be disabled such as in CentOS/RHEL/Rocky/openSUSE
+
+
+Windows 10 has been tested. Windows Server 2019 and 2022 have been tested. Ubuntu, Rocky, Debian, and openSUSE have been tested. 
+
+Some operating systems such as Fedora and Windows 7 (and possibly 8/8.1) have IPv6 issues where in order to get access to the IPv6 internet you will need to manually configure the addresses through the system's network settings. It's less complicated than you may think. In the case of Windows, the IPv6 address should be in ipconfig. Just copy it into the manual settings, set the network bits to `64`, and set the default gateway (and DNS servers if you like) to the IPv6 address of the `tap_vpn` adapter on the VPS (Frontend VPN Server). Operating Systems such as Rocky Linux or OpenSUSE may need to have an extra IPv6 address that needs to be removed. You can do that with the `ip addr del _address_ dev _deviceName_` command. The IPv6 you should keep should be the one with the `mngtmpaddr` next to it. 
+
 
 # Windows + VMware Player
 
@@ -51,4 +69,4 @@ You need Administrator Access to install and configure the software.
 
 ![image](https://user-images.githubusercontent.com/9620913/154115550-f753370d-105d-49af-9639-ff0d9fa8da54.png)
 
-6. Boot the VM and test as needed.
+6. Boot the VM and test as needed. When it comes to IPv6, VMware Guests seem to work fine out of the box.
