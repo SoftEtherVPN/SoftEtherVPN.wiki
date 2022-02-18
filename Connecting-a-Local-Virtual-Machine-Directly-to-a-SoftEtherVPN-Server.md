@@ -34,6 +34,16 @@ Compile SoftEtherVPN on your host. Start the VPN server and configure a client w
 
 ![image](https://user-images.githubusercontent.com/9620913/154624704-1a931469-ba09-48ff-a7f6-9033e3eeb1e9.png)
 
+Here is the above configuration in XML format for CLI users.
+ 
+```
+<interface type="direct">
+  <source dev="vpn_vps" mode="passthrough"/>
+  <mac address="5e:32:ff:01:07:1b"/>
+  <model type="virtio"/>
+</interface>
+```
+
 5. Boot the machine and test for network connection. Install VirtIO drivers if needed on Windows.
 
 6. Disable Temporary IPv6 address on Windows Guests via command prompt. Some Linux Guests will require DCHPv6 to be disabled (such as Ubuntu) or IPv6 autoconfiguration to be disabled such as in CentOS/RHEL/Rocky/openSUSE
