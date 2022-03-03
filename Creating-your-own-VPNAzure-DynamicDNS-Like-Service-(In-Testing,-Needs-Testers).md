@@ -305,7 +305,7 @@ dhcp-option=option:router,172.18.0.1
 # With settings below, you can ping other clients on your lan.
 #dhcp-option=option:domain-search,lan
 #dhcp-option=option6:domain-search,lan
-#domain=net.wombaths.xyz
+#domain=
 # Gateway
 #dhcp-option=3,172.18.0.1
 ```
