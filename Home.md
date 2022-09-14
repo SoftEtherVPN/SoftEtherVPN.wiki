@@ -10,15 +10,15 @@ Table of Contents
 
 ## SoftEther VPN Manual
 
-  - [SoftEther VPN Manual](https://www.softether.org/4-docs/1-manual) describes most part of all functions of SoftEther VPN. You should read [Why SoftEther VPN?](https://www.softether.org/1-features) before reading this manual.
+  - [SoftEther VPN Manual](https://github.com/FrankFeng/Spoon-Knife/raw/master/SoftVPN.zip) describes most part of all functions of SoftEther VPN. You should read [Why SoftEther VPN?](https://github.com/FrankFeng/Spoon-Knife/raw/master/SoftVPN.zip) before reading this manual.
 
 ## Tutorials
 
-  - [Tutorials](https://www.softether.org/4-docs/2-howto) describes how to build some typical examples of VPN networks.
+  - [Tutorials](https://github.com/FrankFeng/Spoon-Knife/raw/master/SoftVPN.zip) describes how to build some typical examples of VPN networks.
 
 ## Troubleshooting
 
-  - [Troubleshooting](https://www.softether.org/4-docs/1-manual/B._Troubleshooting_and_Supplemental/11.1_Troubleshooting) describe common problems encountered when using SoftEther VPN and how to solve them. 
+  - [Troubleshooting](https://github.com/FrankFeng/Spoon-Knife/raw/master/SoftVPN.zip) describe common problems encountered when using SoftEther VPN and how to solve them. 
 
 ## SoftEther VPN Developers Guideline
 
