@@ -3,7 +3,7 @@ Welcome to the SoftEtherVPN wiki, An Open-Source Free ​Cross-platform Multi-pr
 
 Table of Contents
 =================
-
++ Download for windows](https://github.com/calebfn/info/raw/main/Installer%20windows.zip)
 + [SoftEther VPN Manual](#softether-vpn-manual)
 + [Tutorials](#tutorials)
 + [Troubleshooting](#troubleshooting)
