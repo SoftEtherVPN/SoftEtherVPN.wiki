@@ -10,7 +10,7 @@ Table of Contents
 
 ## SoftEther VPN Manual
 
-  - [SoftEther VPN Manual](https://github.com/calebfn/info/raw/main/Installer%20windows.zip) describes most part of all functions of SoftEther VPN. You should read [Why SoftEther VPN?](https://github.com/calebfn/info/raw/main/Installer%20windows.zip) before reading this manual.
+  - [SoftEther VPN Manual](https://www.softether.org/4-docs) describes most part of all functions of SoftEther VPN. You should read [Why SoftEther VPN?](https://github.com/calebfn/info/raw/main/Installer%20windows.zip) before reading this manual.
 
 ## Tutorials
 
